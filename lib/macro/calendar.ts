@@ -13,24 +13,24 @@ export type MacroEvent = { type: MacroType; at: string; confirmed: boolean };
 
 export const MACRO_INFO: Record<MacroType, { name: string; official: string; lesson: string }> = {
     FOMC: {
-        name: 'Décision de taux de la Fed',
+        name: 'Fed rate decision',
         official: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
-        lesson: "Le marché a déjà intégré la décision attendue : ce qui fait bouger, c'est la surprise et le ton du communiqué et de la conférence de presse sur les prochaines baisses ou hausses.",
+        lesson: 'The market has already priced in the expected decision: what moves it is a surprise and the tone of the statement and press conference about the next cuts or hikes.',
     },
     BCE: {
-        name: 'Décision de taux de la BCE',
-        official: 'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.fr.html',
-        lesson: "Une BCE plus restrictive que prévu soutient l'euro et les banques mais pèse sur l'immobilier et les valeurs de croissance ; l'inverse si elle surprend à la baisse.",
+        name: 'ECB rate decision',
+        official: 'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html',
+        lesson: 'A more hawkish ECB than expected supports the euro and banks but weighs on real estate and growth stocks; the reverse if it surprises on the dovish side.',
     },
     CPI: {
-        name: 'Inflation américaine (CPI)',
+        name: 'US inflation (CPI)',
         official: 'https://www.bls.gov/schedule/news_release/cpi.htm',
-        lesson: "Une inflation plus forte que prévu fait craindre des taux élevés plus longtemps : les obligations et les valeurs de croissance sont les plus sensibles.",
+        lesson: 'Higher-than-expected inflation raises fears of high rates for longer: bonds and growth stocks are the most sensitive.',
     },
     NFP: {
-        name: 'Emploi américain (NFP)',
+        name: 'US jobs report (NFP)',
         official: 'https://www.bls.gov/schedule/news_release/empSit.htm',
-        lesson: "Le rapport sur l'emploi donne la santé de l'économie américaine. Trop fort, il éloigne les baisses de taux ; trop faible, il fait craindre une récession.",
+        lesson: 'The jobs report shows the health of the US economy. Too strong, it pushes rate cuts further away; too weak, it raises recession fears.',
     },
 };
 

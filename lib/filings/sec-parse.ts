@@ -19,46 +19,46 @@ export type SecSubmissions = {
 };
 
 const ITEMS_8K: Record<string, { label: string; important: boolean; kind: EventKind }> = {
-    '1.01': { label: 'Accord important signé', important: false, kind: 'other' },
-    '1.02': { label: "Fin d'un accord important", important: false, kind: 'other' },
-    '1.03': { label: 'Procédure de faillite', important: true, kind: 'other' },
-    '1.05': { label: 'Incident de cybersécurité', important: true, kind: 'other' },
-    '2.01': { label: "Acquisition ou cession d'actifs finalisée", important: false, kind: 'other' },
-    '2.02': { label: 'Résultats publiés', important: true, kind: 'results' },
-    '2.03': { label: 'Nouvelle dette importante', important: false, kind: 'capital' },
-    '2.05': { label: 'Plan de restructuration', important: true, kind: 'other' },
-    '2.06': { label: 'Dépréciation importante', important: true, kind: 'results' },
-    '3.01': { label: 'Risque de radiation de la cote', important: true, kind: 'other' },
-    '3.02': { label: "Émission d'actions hors marché", important: false, kind: 'capital' },
-    '3.03': { label: 'Modification des droits des actionnaires', important: false, kind: 'governance' },
-    '4.01': { label: "Changement d'auditeur", important: false, kind: 'governance' },
-    '4.02': { label: 'Comptes passés à ne plus utiliser (erreur comptable)', important: true, kind: 'results' },
-    '5.01': { label: 'Changement de contrôle', important: true, kind: 'stake' },
-    '5.02': { label: 'Départ ou nomination de dirigeants', important: true, kind: 'management' },
-    '5.03': { label: 'Modification des statuts', important: false, kind: 'governance' },
-    '5.07': { label: "Votes de l'assemblée générale", important: false, kind: 'governance' },
-    '7.01': { label: 'Communication au marché', important: false, kind: 'other' },
-    '8.01': { label: 'Autre événement', important: false, kind: 'other' },
+    '1.01': { label: 'Material agreement signed', important: false, kind: 'other' },
+    '1.02': { label: 'Material agreement terminated', important: false, kind: 'other' },
+    '1.03': { label: 'Bankruptcy proceedings', important: true, kind: 'other' },
+    '1.05': { label: 'Cybersecurity incident', important: true, kind: 'other' },
+    '2.01': { label: 'Acquisition or disposal of assets completed', important: false, kind: 'other' },
+    '2.02': { label: 'Results released', important: true, kind: 'results' },
+    '2.03': { label: 'Significant new debt', important: false, kind: 'capital' },
+    '2.05': { label: 'Restructuring plan', important: true, kind: 'other' },
+    '2.06': { label: 'Material impairment', important: true, kind: 'results' },
+    '3.01': { label: 'Delisting risk', important: true, kind: 'other' },
+    '3.02': { label: 'Unregistered sale of shares', important: false, kind: 'capital' },
+    '3.03': { label: 'Change to shareholder rights', important: false, kind: 'governance' },
+    '4.01': { label: 'Change of auditor', important: false, kind: 'governance' },
+    '4.02': { label: 'Past financial statements no longer reliable (restatement)', important: true, kind: 'results' },
+    '5.01': { label: 'Change in control', important: true, kind: 'stake' },
+    '5.02': { label: 'Executive departure or appointment', important: true, kind: 'management' },
+    '5.03': { label: 'Amendment to articles or bylaws', important: false, kind: 'governance' },
+    '5.07': { label: 'Shareholder meeting votes', important: false, kind: 'governance' },
+    '7.01': { label: 'Regulation FD disclosure', important: false, kind: 'other' },
+    '8.01': { label: 'Other event', important: false, kind: 'other' },
 };
 
 const LESSONS: Partial<Record<EventKind, string>> = {
-    results: "Les résultats font bouger un titre surtout par l'écart avec ce que le marché attendait et par les perspectives (« guidance »), plus que par le chiffre lui-même.",
-    management: "Un départ soudain du directeur général ou financier est souvent lu comme un signal d'incertitude ; une nomination attendue l'est beaucoup moins.",
-    insider: "Les ventes de dirigeants sont fréquentes (fiscalité, diversification, plans programmés) et peu informatives. Les achats sur leurs propres deniers sont plus rares et plus suivis par le marché.",
-    stake: "Un investisseur qui dépasse 5 % du capital doit le déclarer. En 13D il annonce vouloir peser sur la stratégie (investisseur activiste), en 13G il reste passif.",
+    results: 'Results move a stock mostly through the gap with what the market expected and through the outlook (guidance), more than through the number itself.',
+    management: 'A sudden departure of the CEO or CFO is often read as a sign of uncertainty; an expected appointment much less so.',
+    insider: 'Insider sales are frequent (taxes, diversification, pre-scheduled plans) and say little. Purchases with their own money are rarer and more closely watched by the market.',
+    stake: 'An investor who crosses 5% of the capital must disclose it. A 13D means they intend to influence strategy (activist investor); a 13G means they stay passive.',
 };
 
 type FormInfo = { title: string; kind: EventKind; important: boolean };
 
 function formInfo(form: string): FormInfo | null {
     const f = form.toUpperCase();
-    if (f === '10-Q') return { title: 'Rapport trimestriel (10-Q)', kind: 'results', important: true };
-    if (f === '10-K') return { title: 'Rapport annuel (10-K)', kind: 'results', important: true };
-    if (f === '20-F') return { title: 'Rapport annuel émetteur étranger (20-F)', kind: 'results', important: true };
-    if (f === '6-K') return { title: 'Communiqué émetteur étranger (6-K)', kind: 'other', important: false };
-    if (f === '4') return { title: "Transaction d'un dirigeant (Form 4)", kind: 'insider', important: false };
-    if (/^(SC |SCHEDULE )13D/.test(f)) return { title: 'Participation de plus de 5 %, investisseur actif (13D)', kind: 'stake', important: true };
-    if (/^(SC |SCHEDULE )13G/.test(f)) return { title: 'Participation de plus de 5 %, investisseur passif (13G)', kind: 'stake', important: false };
+    if (f === '10-Q') return { title: 'Quarterly report (10-Q)', kind: 'results', important: true };
+    if (f === '10-K') return { title: 'Annual report (10-K)', kind: 'results', important: true };
+    if (f === '20-F') return { title: 'Annual report, foreign issuer (20-F)', kind: 'results', important: true };
+    if (f === '6-K') return { title: 'Foreign issuer report (6-K)', kind: 'other', important: false };
+    if (f === '4') return { title: 'Insider transaction (Form 4)', kind: 'insider', important: false };
+    if (/^(SC |SCHEDULE )13D/.test(f)) return { title: 'Stake above 5%, active investor (13D)', kind: 'stake', important: true };
+    if (/^(SC |SCHEDULE )13G/.test(f)) return { title: 'Stake above 5%, passive investor (13G)', kind: 'stake', important: false };
     return null;
 }
 
@@ -122,12 +122,12 @@ export type InsiderTrade = {
 };
 
 const CODE_LABELS: Record<string, string> = {
-    P: 'achat en bourse',
-    S: 'vente en bourse',
-    M: "exercice d'options",
-    A: "attribution gratuite d'actions",
-    F: "actions retenues pour payer l'impôt",
-    G: 'donation',
+    P: 'open-market purchase',
+    S: 'open-market sale',
+    M: 'option exercise',
+    A: 'stock award',
+    F: 'shares withheld for taxes',
+    G: 'gift',
 };
 
 /** Text of <name>, or of its <value> child (EDGAR wraps most numbers, sometimes with footnotes). */
@@ -139,9 +139,9 @@ const tag = (xml: string, name: string): string | null => {
 };
 
 export function parseForm4(xml: string): InsiderTrade[] {
-    const owner = tag(xml, 'rptOwnerName') ?? 'Un dirigeant';
-    const role = tag(xml, 'officerTitle') || (tag(xml, 'isDirector') === '1' || tag(xml, 'isDirector') === 'true' ? 'administrateur' : '')
-        || (/<isTenPercentOwner>\s*(1|true)/i.test(xml) ? 'actionnaire de plus de 10 %' : '');
+    const owner = tag(xml, 'rptOwnerName') ?? 'An insider';
+    const role = tag(xml, 'officerTitle') || (tag(xml, 'isDirector') === '1' || tag(xml, 'isDirector') === 'true' ? 'director' : '')
+        || (/<isTenPercentOwner>\s*(1|true)/i.test(xml) ? '10% shareholder' : '');
     const blocks = xml.match(/<nonDerivativeTransaction>[\s\S]*?<\/nonDerivativeTransaction>/gi) ?? [];
     return blocks.map(block => {
         const price = Number(tag(block, 'transactionPricePerShare'));
@@ -156,9 +156,9 @@ export function parseForm4(xml: string): InsiderTrade[] {
     });
 }
 
-const fmt = (n: number, digits = 0) => n.toLocaleString('fr-FR', { maximumFractionDigits: digits });
+const fmt = (n: number, digits = 0) => n.toLocaleString('en-US', { maximumFractionDigits: digits });
 
-/** One factual French sentence summarising a Form 4. */
+/** One factual sentence summarising a Form 4. */
 export function describeForm4(trades: InsiderTrade[]): string | null {
     if (trades.length === 0) return null;
     const { owner, role } = trades[0];
@@ -170,9 +170,9 @@ export function describeForm4(trades: InsiderTrade[]): string | null {
         byCode.set(trade.code, entry);
     }
     const parts = [...byCode.entries()].map(([code, { shares, value }]) => {
-        const label = CODE_LABELS[code] ?? `opération (code ${code})`;
-        const amount = value > 0 ? ` pour environ ${fmt(value / 1e6, 1)} M$` : '';
-        return `${label} de ${fmt(shares)} actions${amount}`;
+        const label = CODE_LABELS[code] ?? `transaction (code ${code})`;
+        const amount = value > 0 ? ` for about $${fmt(value / 1e6, 1)}M` : '';
+        return `${label} of ${fmt(shares)} shares${amount}`;
     });
-    return `${owner}${role ? ` (${role})` : ''} : ${parts.join(', ')}.`;
+    return `${owner}${role ? ` (${role})` : ''}: ${parts.join(', ')}.`;
 }

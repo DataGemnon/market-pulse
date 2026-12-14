@@ -13,7 +13,7 @@ const HISTORY_DAYS = 2 * 365;
 /** Upcoming macro events, each with how the caller's stocks usually react on such days. */
 export async function POST(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    if (!(await rateLimit(`macro:${ip}`, 30, 3600))) return NextResponse.json({ error: 'Trop de requêtes' }, { status: 429 });
+    if (!(await rateLimit(`macro:${ip}`, 30, 3600))) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
 
     const body = (await req.json().catch(() => null)) as { symbols?: string[] } | null;
     const symbols = (body?.symbols ?? []).filter(s => typeof s === 'string' && SYMBOL_RE.test(s)).slice(0, 15);

@@ -116,9 +116,9 @@ async function completeWithAi(moves: RatingMove[]): Promise<void> {
             max_tokens: 1500,
             messages: [{
                 role: 'user',
-                content: `Pour chaque titre de presse ci-dessous, extrais le changement de recommandation d'analyste s'il y en a un. N'invente rien : null si absent du titre.
+                content: `For each news headline below, extract the analyst rating change if there is one. Do not make anything up: null if absent from the headline.
 ${list}
-Réponds uniquement en JSON : {"items":[{"i":0,"broker":"...|null","action":"upgrade|downgrade|initiation|target_up|target_down|reiteration|unknown","fromRating":"...|null","toRating":"...|null","priceTarget":"...|null"}]}`,
+Answer only in JSON: {"items":[{"i":0,"broker":"...|null","action":"upgrade|downgrade|initiation|target_up|target_down|reiteration|unknown","fromRating":"...|null","toRating":"...|null","priceTarget":"...|null"}]}`,
             }],
         });
         const parsed = parseJsonObject<{ items: (Partial<ExtractedRating> & { i: number })[] }>(responseText(response.content));

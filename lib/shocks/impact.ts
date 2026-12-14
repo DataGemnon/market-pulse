@@ -15,7 +15,34 @@ export type ImpactRow = {
     dayChangePct: number | null;
     benchmarkDayChangePct: number | null;
     reading: string;
+    /** False when the stock simply followed the market as its beta implies: nothing to tell the user. */
+    notable: boolean;
 };
+
+type ImpactInput = Omit<ImpactRow, 'reading' | 'notable'>;
+
+/** Gap, in points, between the stock's day and what its beta implies, above which a move is unusual. */
+export const ABNORMAL_GAP_PTS = 1;
+/** Expected move during the shock, in %, above which the exposure itself is worth showing. */
+export const MATERIAL_EXPECTED_MOVE_PCT = 1;
+
+/** The stock's day minus what its beta implies for the benchmark's day, when both are known. */
+export function dayGap(row: ImpactInput): number | null {
+    if (row.beta === null || row.dayChangePct === null || row.benchmarkDayChangePct === null) return null;
+    return row.dayChangePct - row.beta * row.benchmarkDayChangePct;
+}
+
+/**
+ * Only two things deserve a line: a stock that moves unlike its usual
+ * sensitivity (a reason of its own may be at play), or a shock large enough
+ * to move the stock by 1 % or more through its beta alone.
+ */
+export function isNotableImpact(row: ImpactInput): boolean {
+    const gap = dayGap(row);
+    if (gap !== null && Math.abs(gap) >= ABNORMAL_GAP_PTS) return true;
+    if (gap !== null) return false;
+    return row.expectedMovePct !== null && Math.abs(row.expectedMovePct) >= MATERIAL_EXPECTED_MOVE_PCT;
+}
 
 const MIN_OBSERVATIONS = 40;
 
@@ -49,29 +76,25 @@ export function computeBeta(stock: DailyClose[], benchmark: DailyClose[]): numbe
     return varB > 0 ? cov / varB : null;
 }
 
-const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1).replace('.', ',')} %`;
-const times = (value: number) => value.toFixed(1).replace('.', ',');
-const startsWithVowel = (name: string) => /^[AEIOUY]/i.test(name);
-const theName = (name: string) => (startsWithVowel(name) ? `l'${name}` : `le ${name}`);
-const toName = (name: string) => (startsWithVowel(name) ? `à l'${name}` : `au ${name}`);
+const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
+const times = (value: number) => value.toFixed(1);
 
-/** One plain-French sentence; describes, never recommends. */
-export function readImpact(row: Omit<ImpactRow, 'reading'>): string {
-    if (row.beta === null) return "Pas assez d'historique pour mesurer la sensibilité de ce titre.";
+/** One plain-English sentence; describes, never recommends. */
+export function readImpact(row: ImpactInput): string {
+    if (row.beta === null) return 'Not enough history to measure how sensitive this stock is.';
     const sensitivity = Math.abs(row.beta) < 0.5
-        ? `réagit peu ${toName(row.benchmark)} (bêta ${times(row.beta)})`
-        : `bouge en moyenne ${times(row.beta)} fois ${theName(row.benchmark)}`;
+        ? `reacts little to the ${row.benchmark} (beta ${times(row.beta)})`
+        : `moves on average ${times(row.beta)} times the ${row.benchmark}`;
     if (row.expectedMovePct === null || row.benchmarkMovePct === null) {
-        return `Ce titre ${sensitivity}. Pas de mesure de ${theName(row.benchmark)} pendant ce choc (marché fermé ou cotation pas encore disponible).`;
+        return `This stock ${sensitivity}. No ${row.benchmark} reading during this shock (market closed or quote not available yet).`;
     }
-    const base = `Ce titre ${sensitivity}. Pendant le choc, ${theName(row.benchmark)} a fait ${pct(row.benchmarkMovePct)} : mouvement attendu d'environ ${pct(row.expectedMovePct)}.`;
-    if (row.dayChangePct === null || row.benchmarkDayChangePct === null) return base;
+    const base = `This stock ${sensitivity}. During the shock the ${row.benchmark} moved ${pct(row.benchmarkMovePct)}: expected move about ${pct(row.expectedMovePct)}.`;
     // Compare like with like: the stock's day against what its beta implies for the benchmark's day
-    const gap = row.dayChangePct - row.beta * row.benchmarkDayChangePct;
-    const verdict = Math.abs(gap) < 1
-        ? 'Sa variation du jour est dans la norme.'
-        : gap < 0
-            ? `Il fait nettement moins bien (${pct(row.dayChangePct)} sur la journée) : une raison propre au titre peut s'ajouter au choc.`
-            : `Il résiste mieux (${pct(row.dayChangePct)} sur la journée) : une raison propre au titre peut compenser le choc.`;
+    const gap = dayGap(row);
+    if (gap === null || Math.abs(gap) < ABNORMAL_GAP_PTS) return base;
+    const day = pct(row.dayChangePct ?? 0); // known whenever gap is
+    const verdict = gap < 0
+        ? `It is doing markedly worse (${day} on the day): a stock-specific reason may be adding to the shock.`
+        : `It is holding up better (${day} on the day): a stock-specific reason may be offsetting the shock.`;
     return `${base} ${verdict}`;
 }

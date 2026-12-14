@@ -33,7 +33,7 @@ export type Shock = {
     startedAt: number;
     endedAt: number;
     assets: AssetFlag[]; // strongest flag per asset
-    severity: 'modéré' | 'fort' | 'extrême';
+    severity: 'moderate' | 'strong' | 'extreme';
 };
 
 export const DETECTION = {
@@ -91,11 +91,18 @@ export function detectFlags(rawBars: Bar[], spec: AssetSpec): AssetFlag[] {
     return flags;
 }
 
+/** Shocks stored before the app switched to English carry French severities. */
+export function normalizeSeverity(value: string): Shock['severity'] {
+    if (value === 'extreme' || value === 'extrême') return 'extreme';
+    if (value === 'strong' || value === 'fort') return 'strong';
+    return 'moderate';
+}
+
 function severityOf(assets: AssetFlag[], specs: Map<string, AssetSpec>): Shock['severity'] {
     const ratio = Math.max(...assets.map(a => Math.abs(a.movePct) / (specs.get(a.symbol)?.soloMovePct ?? 1)));
-    if (ratio >= 2) return 'extrême';
-    if (ratio >= 1 || assets.length >= 4) return 'fort';
-    return 'modéré';
+    if (ratio >= 2) return 'extreme';
+    if (ratio >= 1 || assets.length >= 4) return 'strong';
+    return 'moderate';
 }
 
 /** Groups flags from several assets into shocks. */

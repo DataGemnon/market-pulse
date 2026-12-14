@@ -9,7 +9,8 @@ import type { WatchlistEvent } from './types';
  * DILA/AMF feed for stocks with a French ISIN. Both are free public APIs.
  */
 
-const LOOKBACK_DAYS = 30;
+/** Today plus the 5 previous calendar days: older publications are already priced in. */
+export const LOOKBACK_DAYS = 5;
 const FORM4_DETAILS_PER_SYMBOL = 4;
 
 // SEC asks automated clients to identify themselves with a contact.
@@ -104,8 +105,8 @@ async function getAmfEvents(symbols: string[], since: Date): Promise<WatchlistEv
 // ── Both ──────────────────────────────────────────────────────────────────
 
 export async function getWatchlistEvents(symbols: string[]): Promise<WatchlistEvent[]> {
-    const sinceDate = new Date(Date.now() - LOOKBACK_DAYS * 86400 * 1000);
-    const since = sinceDate.toISOString().slice(0, 10);
+    const since = new Date(Date.now() - LOOKBACK_DAYS * 86400 * 1000).toISOString().slice(0, 10);
+    const sinceDate = new Date(`${since}T00:00:00Z`);
     const us = symbols.filter(s => !isNonUSSymbol(s));
     const nonUs = symbols.filter(isNonUSSymbol);
 

@@ -15,7 +15,7 @@ describe('shock detection on real EODHD 1-minute data', () => {
     it('catches the tariff-pause post (2025-04-09, posted 17:18 UTC) within minutes', () => {
         const shocks = detectShocks(loadFixture('tariff-pause-2025-04-09'), SHOCK_BASKET);
         const hit = shocks.find(s => s.startedAt >= Date.UTC(2025, 3, 9, 17, 18) / 1000);
-        expect(hit?.severity).toBe('extrême');
+        expect(hit?.severity).toBe('extreme');
         expect(hit).toBeDefined();
         expect(hit!.startedAt - Date.UTC(2025, 3, 9, 17, 18) / 1000).toBeLessThanOrEqual(5 * 60);
         expect(hit!.assets.some(a => a.symbol === 'QQQ.US' && a.movePct > 0)).toBe(true);
@@ -29,7 +29,7 @@ describe('shock detection on real EODHD 1-minute data', () => {
 
     it('catches the report that Trump might fire Powell (2025-07-16, mid-session)', () => {
         const shocks = detectShocks(loadFixture('powell-report-2025-07-16'), SHOCK_BASKET);
-        const hit = shocks.find(s => s.severity !== 'modéré');
+        const hit = shocks.find(s => s.severity !== 'moderate');
         expect(hit).toBeDefined();
         expect(iso(hit!.startedAt)).toBe('2025-07-16T15:16');
         // dollar down, gold up, stocks down: the classic "Fed independence" reaction

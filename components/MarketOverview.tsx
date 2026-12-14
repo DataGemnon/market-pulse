@@ -2,6 +2,9 @@
 
 import { MarketIndex } from '@/types';
 import { TrendingUp, TrendingDown } from 'lucide-react';
+import MarketBrief from '@/components/MarketBrief';
+import InternationalIndices from '@/components/InternationalIndices';
+import SectorHeatmap from '@/components/SectorHeatmap';
 
 interface MarketOverviewProps {
     indices: MarketIndex[];
@@ -9,11 +12,11 @@ interface MarketOverviewProps {
 
 const MarketOverview = ({ indices }: MarketOverviewProps) => {
     return (
-        <div className="py-12">
+        <div className="py-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="mb-8">
                     <h2 className="text-2xl font-bold text-white">Market Overview</h2>
-                    <p className="text-slate-500 text-sm">Real-time market data at a glance</p>
+                    <p className="text-slate-500 text-sm">Les indices du jour, et pourquoi ils bougent</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -45,6 +48,19 @@ const MarketOverview = ({ indices }: MarketOverviewProps) => {
                             </div>
                         );
                     })}
+                </div>
+
+                <div id="international" className="mt-8 scroll-mt-20">
+                    <InternationalIndices />
+                </div>
+
+                {/* Why the indices move, then what it means for the user's stocks */}
+                <div className="mt-8">
+                    <MarketBrief />
+                </div>
+
+                <div id="sectors" className="mt-10 scroll-mt-20">
+                    <SectorHeatmap />
                 </div>
             </div>
         </div>

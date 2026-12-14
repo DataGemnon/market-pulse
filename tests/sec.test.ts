@@ -15,12 +15,12 @@ describe('SEC submissions', () => {
         expect(events.every(e => e.publishedAt >= '2026-01-01')).toBe(true);
     });
 
-    it('labels 8-K items in French and flags results as important', () => {
-        const results = events.find(e => e.title === 'Résultats publiés');
+    it('labels 8-K items in English and flags results as important', () => {
+        const results = events.find(e => e.title === 'Results released');
         expect(results?.important).toBe(true);
         expect(results?.kind).toBe('results');
-        expect(events.some(e => e.title === 'Départ ou nomination de dirigeants')).toBe(true);
-        expect(results?.lesson).toMatch(/attendait/);
+        expect(events.some(e => e.title === 'Executive departure or appointment')).toBe(true);
+        expect(results?.lesson).toMatch(/expected/);
     });
 
     it('points Form 4 to the raw XML, not the XSL view', () => {
@@ -37,8 +37,8 @@ describe('Form 4', () => {
         const trades = parseForm4(fixture('sec-form4-snow.xml'));
         expect(trades[0]).toMatchObject({ owner: 'Scarpelli Michael', role: 'Chief Financial Officer', code: 'M', shares: 200000 });
         const text = describeForm4(trades)!;
-        expect(text).toContain("exercice d'options");
-        expect(text).toContain('vente en bourse');
+        expect(text).toContain('option exercise');
+        expect(text).toContain('open-market sale');
         console.log(text);
     });
 });

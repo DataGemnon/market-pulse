@@ -19,13 +19,13 @@ export default function RatingChanges() {
     }, []);
 
     return (
-        <section className={CARD} aria-label="Les recos qui changent">
+        <section className={CARD} aria-label="Rating changes">
             <div className="p-5 border-b border-white/[0.06] flex items-start gap-3">
                 <ArrowLeftRight className="w-5 h-5 text-pink-400 mt-0.5" />
                 <div className="flex-1">
-                    <h2 className="text-lg font-bold text-white">Les recos qui changent</h2>
+                    <h2 className="text-lg font-bold text-white">Rating changes that move stocks</h2>
                     <p className="text-sm text-slate-400">
-                        Grandes valeurs américaines et parisiennes qui s&apos;écartent nettement de leur marché aujourd&apos;hui à la suite d&apos;un changement de recommandation d&apos;analyste.
+                        Large US and Paris-listed stocks that clearly diverge from their market today after an analyst rating change.
                     </p>
                 </div>
             </div>
@@ -33,7 +33,7 @@ export default function RatingChanges() {
             {moves === null ? (
                 <div className="p-5"><div className="h-20 rounded-xl bg-white/[0.03] animate-pulse" /></div>
             ) : moves.length === 0 ? (
-                <p className="p-5 text-sm text-slate-400">Aucun mouvement net lié à une recommandation repéré pour l&apos;instant.</p>
+                <p className="p-5 text-sm text-slate-400">No clear move linked to a rating change spotted so far.</p>
             ) : (
                 <ul className="divide-y divide-white/[0.04]">
                     {moves.map(move => (
@@ -45,12 +45,12 @@ export default function RatingChanges() {
                             </div>
                             <p className="text-sm text-slate-300">
                                 <span className="text-slate-100">{move.actionLabel}</span>
-                                {move.broker && <> par {move.broker}</>}
-                                {move.toRating && <> : {move.fromRating ? `${move.fromRating} → ` : ''}{move.toRating}</>}
-                                {move.priceTarget && <> (objectif de l&apos;analyste : {move.priceTarget})</>}
+                                {move.broker && <> by {move.broker}</>}
+                                {move.toRating && <>: {move.fromRating ? `${move.fromRating} → ` : ''}{move.toRating}</>}
+                                {move.priceTarget && <> (analyst&apos;s target: {move.priceTarget})</>}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">
-                                Le marché fait {fmtPct(move.marketChangePct)} sur la même séance.{' '}
+                                The market is {fmtPct(move.marketChangePct)} in the same session.{' '}
                                 <a href={move.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-300">
                                     {move.headline.slice(0, 90)} <ExternalLink size={11} />
                                 </a>{' '}
@@ -61,7 +61,7 @@ export default function RatingChanges() {
                 </ul>
             )}
             <InfoNotice>
-                Sélection, pas une liste exhaustive : on ne montre que les recommandations qui ont fait bouger le cours, trouvées dans la presse. L&apos;avis cité est celui de l&apos;analyste, pas le nôtre.
+                A selection, not an exhaustive list: we only show rating changes that moved the share price, found in the press. The opinion quoted is the analyst&apos;s, not ours.
             </InfoNotice>
         </section>
     );

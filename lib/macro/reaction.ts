@@ -66,10 +66,10 @@ export function computeSensitivity(closes: DailyClose[], events: MacroEvent[], c
     };
 }
 
-const pct = (v: number) => `${v.toFixed(1).replace('.', ',')} %`;
+const pct = (v: number) => `${v.toFixed(1)}%`;
 
 export function readSensitivity(symbol: string, s: MacroSensitivity | null): string {
-    if (!s) return `${symbol} : pas assez d'historique.`;
-    const level = s.ratio >= 1.4 ? 'nettement plus que d’habitude' : s.ratio >= 1.1 ? 'un peu plus que d’habitude' : 'pas plus que d’habitude';
-    return `${symbol} bouge en moyenne de ${pct(s.eventAvgAbsPct)} ces jours-là, contre ${pct(s.normalAvgAbsPct)} un jour normal : ${level} (${s.events} séances mesurées).`;
+    if (!s) return `${symbol}: not enough history.`;
+    const level = s.ratio >= 1.4 ? 'markedly more than usual' : s.ratio >= 1.1 ? 'slightly more than usual' : 'no more than usual';
+    return `${symbol} moves ${pct(s.eventAvgAbsPct)} on average on those days, versus ${pct(s.normalAvgAbsPct)} on a normal day: ${level} (${s.events} sessions measured).`;
 }

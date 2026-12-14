@@ -1,15 +1,15 @@
 export const fmtPct = (value: number | null | undefined, digits = 1): string =>
     value === null || value === undefined
         ? '–'
-        : `${value >= 0 ? '+' : ''}${value.toFixed(digits).replace('.', ',')} %`;
+        : `${value >= 0 ? '+' : ''}${value.toFixed(digits)}%`;
 
 export const parisDateTime = (date: string | number): string =>
-    new Date(typeof date === 'number' ? date * 1000 : date).toLocaleString('fr-FR', {
+    new Date(typeof date === 'number' ? date * 1000 : date).toLocaleString('en-GB', {
         timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
     });
 
 export const parisDate = (date: string): string =>
-    new Date(date).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' });
+    new Date(date).toLocaleDateString('en-GB', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' });
 
 export const moveColor = (value: number | null | undefined): string =>
     value === null || value === undefined ? 'text-slate-400' : value >= 0 ? 'text-emerald-400' : 'text-red-400';

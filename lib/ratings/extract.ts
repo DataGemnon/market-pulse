@@ -89,11 +89,11 @@ export function extractRating(headline: string): ExtractedRating | null {
 }
 
 export const ACTION_LABELS: Record<RatingAction, string> = {
-    upgrade: 'Relèvement de recommandation',
-    downgrade: 'Abaissement de recommandation',
-    initiation: 'Début de couverture',
-    target_up: "Hausse de l'objectif de cours",
-    target_down: "Baisse de l'objectif de cours",
-    reiteration: 'Recommandation confirmée',
-    unknown: 'Changement de recommandation',
+    upgrade: 'Rating upgrade',
+    downgrade: 'Rating downgrade',
+    initiation: 'Coverage initiated',
+    target_up: 'Price target raised',
+    target_down: 'Price target cut',
+    reiteration: 'Rating reiterated',
+    unknown: 'Rating change',
 };

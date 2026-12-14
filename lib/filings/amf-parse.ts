@@ -25,18 +25,18 @@ export const AMF_FIELDS: (keyof AmfRecord)[] = [
 const EXCLUDED_SUBTYPES = [/acquisition ou cession des actions de l'émetteur/i, /rachat/i];
 
 const SUBTYPES: { match: RegExp; kind: EventKind; important: boolean; label: string }[] = [
-    { match: /informations? privilégiée/i, kind: 'inside_info', important: true, label: 'Information privilégiée' },
-    { match: /rapport financier annuel/i, kind: 'results', important: true, label: 'Rapport financier annuel' },
-    { match: /rapport financier semestriel/i, kind: 'results', important: true, label: 'Rapport financier semestriel' },
-    { match: /trimestrielle/i, kind: 'results', important: true, label: 'Information financière trimestrielle' },
-    { match: /droits de vote et du capital/i, kind: 'capital', important: false, label: 'Nombre d’actions et de droits de vote' },
-    { match: /assemblée|honoraires|gouvernement d'entreprise/i, kind: 'governance', important: false, label: 'Gouvernance' },
+    { match: /informations? privilégiée/i, kind: 'inside_info', important: true, label: 'Inside information' },
+    { match: /rapport financier annuel/i, kind: 'results', important: true, label: 'Annual financial report' },
+    { match: /rapport financier semestriel/i, kind: 'results', important: true, label: 'Half-year financial report' },
+    { match: /trimestrielle/i, kind: 'results', important: true, label: 'Quarterly financial information' },
+    { match: /droits de vote et du capital/i, kind: 'capital', important: false, label: 'Number of shares and voting rights' },
+    { match: /assemblée|honoraires|gouvernement d'entreprise/i, kind: 'governance', important: false, label: 'Governance' },
 ];
 
 const LESSONS: Partial<Record<EventKind, string>> = {
-    inside_info: "Une « information privilégiée » est une nouvelle susceptible de faire bouger le cours (résultats, contrat, avertissement, acquisition). La loi oblige l'entreprise à la publier dès que possible : c'est souvent la source originale de ce que reprend la presse.",
-    results: "Les comptes publiés sont la référence officielle. Le marché réagit surtout à l'écart avec ce qu'il attendait et aux perspectives annoncées.",
-    capital: 'Publication mensuelle de routine : elle sert à calculer les franchissements de seuils des actionnaires.',
+    inside_info: '"Inside information" is news likely to move the share price (results, a contract, a profit warning, an acquisition). The law requires the company to publish it as soon as possible: it is often the original source of what the press reports.',
+    results: 'Published accounts are the official reference. The market reacts mostly to the gap with what it expected and to the outlook.',
+    capital: 'Routine monthly filing: it is used to compute shareholders crossing disclosure thresholds.',
 };
 
 const clean = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
@@ -52,7 +52,9 @@ export function parseAmfRecords(records: AmfRecord[], symbolByIsin: Map<string, 
 
         const category = SUBTYPES.find(s => s.match.test(subtype));
         const kind = category?.kind ?? 'other';
-        const title = clean(record.informationdeposee_inf_tit_inf) || category?.label || subtype || 'Publication réglementée';
+        // The feed is in French: the English category is the title, the issuer's own title is kept as detail
+        const originalTitle = clean(record.informationdeposee_inf_tit_inf);
+        const title = category?.label ?? 'Regulated disclosure';
         events.push({
             id: `amf-${record.uin_idt_uin}`,
             symbol,
@@ -60,7 +62,7 @@ export function parseAmfRecords(records: AmfRecord[], symbolByIsin: Map<string, 
             kind,
             important: category?.important ?? false,
             title,
-            detail: category?.label ?? subtype,
+            detail: originalTitle ? `Document title: "${originalTitle}"` : undefined,
             lesson: LESSONS[kind],
             publishedAt: record.uin_dat_amf,
             url,

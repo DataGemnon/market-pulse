@@ -26,7 +26,6 @@ import {
 import StockDiscovery from '@/components/StockDiscovery';
 import EarningsPreviewPanel from '@/components/EarningsPreviewPanel';
 import NewsFeed from '@/components/NewsFeed';
-import StockSmartFeed from '@/components/StockSmartFeed';
 import Watchlist from '@/components/Watchlist';
 import AnalystFeed from '@/components/AnalystFeed';
 import EarningsCalendar from '@/components/EarningsCalendar';
@@ -604,21 +603,11 @@ export default function DashboardManager() {
                     />
                 </div>
 
-                {/* Bento Grid Layout */}
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                    {/* Main Content Area */}
-                    <div className="xl:col-span-8 space-y-6">
-                        <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden transition-all duration-300 hover:border-white/[0.1]">
-                            <StockSmartFeed watchlist={watchlist} />
-                        </div>
-                    </div>
-
-                    {/* Sidebar */}
-                    <div className="xl:col-span-4 space-y-6">
-                        <EarningsCalendar earnings={earnings} />
-                        <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden transition-all duration-300 hover:border-white/[0.1]">
-                            <AnalystFeed consensus={consensus} summaries={sentimentSummaries} />
-                        </div>
+                {/* Earnings and analyst consensus (the news feed moved under the market brief) */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <EarningsCalendar earnings={earnings} />
+                    <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden transition-all duration-300 hover:border-white/[0.1]">
+                        <AnalystFeed consensus={consensus} summaries={sentimentSummaries} />
                     </div>
                 </div>
             </div>

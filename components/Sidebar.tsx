@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import {
     LayoutDashboard, TrendingUp, Globe, BarChart2,
-    Users, MessageSquare,
+    Users, MessageSquare, Newspaper,
 } from 'lucide-react';
 
 const NAV = [
     { id: 'markets',      label: 'Market Overview', icon: TrendingUp       },
     { id: 'international',label: 'Global Markets',  icon: Globe            },
+    { id: 'news',         label: 'Smart News',      icon: Newspaper        },
     { id: 'sectors',      label: 'Sector Heatmap',  icon: BarChart2        },
     { id: 'dashboard',    label: 'Dashboard',      icon: LayoutDashboard },
     { id: 'analyst',      label: 'Analyst Picks',   icon: Users            },

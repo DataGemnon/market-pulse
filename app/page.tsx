@@ -5,7 +5,6 @@ import Sidebar from '@/components/Sidebar';
 import HeroSection from '@/components/HeroSection';
 import MarketOverview from '@/components/MarketOverview';
 import DashboardManager from '@/components/DashboardManager';
-import MarketCommentaryFeed from '@/components/MarketCommentaryFeed';
 import RatingChanges from '@/components/mvp/RatingChanges';
 import { getMarketIndices } from '@/lib/market-data';
 
@@ -49,10 +48,6 @@ export default async function Home() {
 
             <div id="analyst" className="mb-16 scroll-mt-20">
               <RatingChanges />
-            </div>
-
-            <div id="voices" className="mb-12 scroll-mt-20">
-              <MarketCommentaryFeed />
             </div>
 
           </div>

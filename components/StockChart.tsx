@@ -61,18 +61,18 @@ export default function StockChart({ symbol, isPositive, currency }: StockChartP
 
     const formatDate = (dateStr: string) => {
         const d = new Date(dateStr);
-        if (range === '1D') return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        if (range === '1W') return d.toLocaleDateString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-        if (range === '1M') return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-        return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: '2-digit' });
+        if (range === '1D') return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        if (range === '1W') return d.toLocaleDateString('en-US', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+        if (range === '1M') return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
     };
 
     const formatTooltipDate = (dateStr: string) => {
         const d = new Date(dateStr);
         if (range === '1D' || range === '1W') {
-            return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         }
-        return d.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+        return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     };
 
     // Compute Y domain with padding

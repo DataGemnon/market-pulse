@@ -1,6 +1,6 @@
 import type { EventKind, WatchlistEvent } from './types';
 
-/** Pure parsing of SEC EDGAR data (submissions JSON, Form 4 XML) into French events. */
+/** Pure parsing of SEC EDGAR data (submissions JSON, Form 4 XML) into events. */
 
 export type SecSubmissions = {
     cik: string;

@@ -9,7 +9,7 @@ describe('rating headlines', () => {
         ['Jefferies initiates Nvidia at Buy', { broker: 'Jefferies', action: 'initiation', toRating: 'Buy' }],
         ['Bernstein cuts PepsiCo to Underperform on North America pressure', { broker: 'Bernstein', action: 'downgrade', toRating: 'Underperform' }],
         ['UBS raises Tesla price target to $500', { broker: 'UBS', action: 'target_up', priceTarget: '$500' }],
-        ["Goldman Sachs relève sa recommandation sur LVMH à l'achat", { broker: 'Goldman Sachs', action: 'upgrade', toRating: "l'achat" }],
+        ["Goldman Sachs relève sa recommandation sur LVMH à l'achat", { broker: 'Goldman Sachs', action: 'upgrade', toRating: 'Buy' }],
     ])('%s', (headline, expected) => {
         expect(extractRating(headline)).toMatchObject({ ...expected, method: 'pattern' });
     });

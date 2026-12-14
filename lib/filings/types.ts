@@ -7,7 +7,7 @@ export type WatchlistEvent = {
     source: 'SEC' | 'AMF';
     kind: EventKind;
     important: boolean;
-    title: string;        // French label of what was published
+    title: string;        // English label of what was published
     detail?: string;      // deterministic decoding when possible (e.g. insider trade)
     lesson?: string;      // why this kind of publication matters
     publishedAt: string;  // ISO

@@ -115,7 +115,7 @@ export default function InternationalIndices() {
                             <div className="absolute bottom-0 left-0 right-0 p-3">
                                 <div className="text-xs font-bold text-white/80 mb-1">{config.label}</div>
                                 <div className="text-sm font-bold text-white tabular-nums mb-1">
-                                    {idx.price.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                                    {idx.price.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                                 </div>
                                 <div className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold backdrop-blur-sm ${isPositive
                                     ? 'text-emerald-300 bg-emerald-500/20 border border-emerald-500/25'

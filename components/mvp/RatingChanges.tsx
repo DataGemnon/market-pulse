@@ -5,6 +5,7 @@ import { ArrowLeftRight, ExternalLink } from 'lucide-react';
 import type { RatingMove } from '@/lib/ratings/service';
 import InfoNotice from './InfoNotice';
 import { CARD, fmtPct, moveColor, parisDateTime } from './format';
+import { looksFrench } from '@/lib/language';
 
 export default function RatingChanges() {
     const [moves, setMoves] = useState<RatingMove[] | null>(null);
@@ -52,7 +53,7 @@ export default function RatingChanges() {
                             <p className="text-xs text-slate-500 mt-1">
                                 The market is {fmtPct(move.marketChangePct)} in the same session.{' '}
                                 <a href={move.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-300">
-                                    {move.headline.slice(0, 90)} <ExternalLink size={11} />
+                                    {looksFrench(move.headline) ? 'Source article' : move.headline.slice(0, 90)} <ExternalLink size={11} />
                                 </a>{' '}
                                 · {parisDateTime(move.publishedAt)}
                             </p>

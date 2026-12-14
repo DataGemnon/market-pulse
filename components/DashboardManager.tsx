@@ -6,12 +6,12 @@ import { TrendingUp, TrendingDown, Bell, BellRing, X, ArrowUp, ArrowDown, Sparkl
 import type { User } from '@supabase/supabase-js';
 
 // ── Data types ─────────────────────────────────────────────────────────────
-import { StockQuote, NewsArticle, WatchlistItem, AnalystConsensus, RatingChange, Position, UpcomingEarnings, PriceAlert } from '@/types';
+import { StockQuote, NewsArticle, WatchlistItem, RatingChange, Position, UpcomingEarnings, PriceAlert } from '@/types';
 import type { EarningsPreviewResult } from '@/types';
 
 // ── Data actions (server actions — non-AI, proven reliable) ───────────────
 import { getStockQuoteAction, getBatchQuotesAction, getMarketNewsAction } from '@/actions/quotes';
-import { getWatchlistConsensusAction, getWatchlistRatingChangesAction } from '@/actions/analyst';
+import { getWatchlistRatingChangesAction } from '@/actions/analyst';
 import { getWatchlistEarningsAction } from '@/actions/earnings';
 import { sendNotification } from '@/lib/notifications';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -23,11 +23,9 @@ import {
 } from '@/actions/db';
 
 // ── Components ─────────────────────────────────────────────────────────────
-import StockDiscovery from '@/components/StockDiscovery';
 import EarningsPreviewPanel from '@/components/EarningsPreviewPanel';
 import NewsFeed from '@/components/NewsFeed';
 import Watchlist from '@/components/Watchlist';
-import AnalystFeed from '@/components/AnalystFeed';
 import EarningsCalendar from '@/components/EarningsCalendar';
 import ShockAlerts from '@/components/mvp/ShockAlerts';
 import WatchlistEvents from '@/components/mvp/WatchlistEvents';
@@ -41,10 +39,6 @@ async function fetchStockRecaps(quotes: StockQuote[], newsMap: Record<string, st
     const res = await fetch('/api/stock-recap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quotes, newsMap }) });
     return res.ok ? res.json() : {};
 }
-async function fetchSentimentSummaries(consensus: AnalystConsensus[]): Promise<Record<string, string>> {
-    const res = await fetch('/api/sentiment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consensus }) });
-    return res.ok ? res.json() : {};
-}
 async function fetchEarningsPreviews(earnings: UpcomingEarnings[]): Promise<EarningsPreviewResult[]> {
     const res = await fetch('/api/earnings-preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ earnings }) });
     return res.ok ? res.json() : [];
@@ -53,7 +47,7 @@ async function fetchEarningsPreviews(earnings: UpcomingEarnings[]): Promise<Earn
 function formatCurrency(value: number, currency?: string): string {
     const c = currency || 'USD';
     const sym = c === 'EUR' ? '€' : c === 'GBP' || c === 'GBp' ? '£' : c === 'JPY' ? '¥' : c === 'USD' ? '$' : `${c} `;
-    return `${sym}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${sym}${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 const DEFAULT_WATCHLIST = ['AAPL', 'TSLA', 'NVDA', 'MSFT', 'GOOGL'];
@@ -70,11 +64,9 @@ export default function DashboardManager() {
     const [recentlyTriggered, setRecentlyTriggered] = useState<PriceAlert[]>([]);
     const [quotes, setQuotes] = useState<StockQuote[]>([]);
     const [earnings, setEarnings] = useState<UpcomingEarnings[]>([]);
-    const [consensus, setConsensus] = useState<AnalystConsensus[]>([]);
     const [ratingAlerts, setRatingAlerts] = useState<RatingChange[]>([]);
     const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
     const [stockRecaps, setStockRecaps] = useState<Record<string, string>>({});
-    const [sentimentSummaries, setSentimentSummaries] = useState<Record<string, string>>({});
     const [earningsPreviews, setEarningsPreviews] = useState<EarningsPreviewResult[]>([]);
     const [earningsPreviewLoading, setEarningsPreviewLoading] = useState(false);
 
@@ -212,10 +204,9 @@ export default function DashboardManager() {
         if (watchlist.length === 0) return;
 
         const fetchData = async () => {
-            const [batchQuotes, newsResults, consensusRes, ratingChanges, earningsRes] = await Promise.all([
+            const [batchQuotes, newsResults, ratingChanges, earningsRes] = await Promise.all([
                 getBatchQuotesAction(watchlist).catch(() => [] as StockQuote[]),
                 getMarketNewsAction(watchlist).catch(() => [] as NewsArticle[]),
-                getWatchlistConsensusAction(watchlist).catch(() => []),
                 getWatchlistRatingChangesAction(watchlist).catch(() => []),
                 getWatchlistEarningsAction(watchlist).catch(() => [] as UpcomingEarnings[]),
             ]);
@@ -226,7 +217,6 @@ export default function DashboardManager() {
             const now = new Date();
             const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
 
-            setConsensus(consensusRes);
             setRatingAlerts(ratingChanges);
 
             // ── Non-blocking: generate "What happened today?" recaps ──
@@ -238,7 +228,6 @@ export default function DashboardManager() {
                 newsMap[article.symbol].push(article.title);
             });
             fetchStockRecaps(batchQuotes, newsMap).then(setStockRecaps).catch(() => {});
-            fetchSentimentSummaries(consensusRes).then(setSentimentSummaries).catch(() => {});
 
             // ── Non-blocking: earnings preview for today/tomorrow ──
             if (earningsRes.length > 0) {
@@ -471,13 +460,6 @@ export default function DashboardManager() {
                     <div className="h-px flex-1 bg-gradient-to-l from-white/10 to-transparent" />
                 </div>
 
-                {/* MVP: market shocks first, then official publications and macro dates */}
-                <ShockAlerts watchlist={watchlist} />
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                    <WatchlistEvents watchlist={watchlist} />
-                    <MacroCards watchlist={watchlist} />
-                </div>
-
                 {/* Triggered Price Alerts */}
                 {recentlyTriggered.length > 0 && (
                     <div className="space-y-2">
@@ -553,7 +535,7 @@ export default function DashboardManager() {
                                                 {isUpgrade ? 'Upgrade' : 'Downgrade'}
                                             </span>
                                             <span className="text-xs text-slate-500">
-                                                {new Date(alert.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                                {new Date(alert.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                             </span>
                                         </div>
                                         <p className="text-sm text-white">
@@ -580,16 +562,10 @@ export default function DashboardManager() {
                     </div>
                 )}
 
-                {/* Earnings Preview */}
-                <EarningsPreviewPanel
-                    previews={earningsPreviews}
-                    loading={earningsPreviewLoading}
-                />
+                {/* Market-wide shocks first: rare, and the most urgent */}
+                <ShockAlerts watchlist={watchlist} />
 
-                {/* Discover Investments */}
-                <StockDiscovery watchlist={watchlist} onAddSymbol={handleAddSymbol} />
-
-                {/* Top: Watchlist */}
+                {/* Watchlist, with a one-line reason for each move */}
                 <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden">
                     <Watchlist
                         items={watchlistItems}
@@ -603,12 +579,16 @@ export default function DashboardManager() {
                     />
                 </div>
 
-                {/* Earnings and analyst consensus (the news feed moved under the market brief) */}
+                {/* What happened at your companies, and the macro dates ahead */}
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <WatchlistEvents watchlist={watchlist} />
+                    <MacroCards watchlist={watchlist} />
+                </div>
+
+                {/* Earnings: the calendar, with a preview when one of your stocks reports soon */}
+                <div className={`grid grid-cols-1 gap-6 ${earningsPreviewLoading || earningsPreviews.length > 0 ? 'xl:grid-cols-2' : ''}`}>
                     <EarningsCalendar earnings={earnings} />
-                    <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden transition-all duration-300 hover:border-white/[0.1]">
-                        <AnalystFeed consensus={consensus} summaries={sentimentSummaries} />
-                    </div>
+                    <EarningsPreviewPanel previews={earningsPreviews} loading={earningsPreviewLoading} />
                 </div>
             </div>
         </div>

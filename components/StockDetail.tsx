@@ -76,7 +76,7 @@ const StockDetail = ({ quote, historicalData }: StockDetailProps) => {
                 <StatItem label="EPS" value={quote.eps.toFixed(2)} />
                 <StatItem label="Year High" value={quote.yearHigh.toFixed(2)} />
                 <StatItem label="Year Low" value={quote.yearLow.toFixed(2)} />
-                <StatItem label="Next Earnings" value={new Date(quote.earningsAnnouncement).toLocaleDateString()} />
+                <StatItem label="Next Earnings" value={new Date(quote.earningsAnnouncement).toLocaleDateString('en-US')} />
             </div>
         </div>
     );

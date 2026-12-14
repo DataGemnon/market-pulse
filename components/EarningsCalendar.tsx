@@ -17,8 +17,8 @@ function formatDate(dateStr: string): { day: string; month: string; weekday: str
 
     return {
         day: d.getDate().toString(),
-        month: d.toLocaleDateString([], { month: 'short' }).toUpperCase(),
-        weekday: d.toLocaleDateString([], { weekday: 'short' }),
+        month: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+        weekday: d.toLocaleDateString('en-US', { weekday: 'short' }),
         daysUntil,
     };
 }

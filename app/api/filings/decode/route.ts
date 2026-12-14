@@ -7,7 +7,7 @@ import { analyzeFiling } from '@/lib/filings/analyze';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-/** Plain-French reading of one official document (SEC or AMF), cached per document. */
+/** Plain-English reading of one official document (SEC or AMF), cached per document. */
 export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => null)) as { url?: string; symbol?: string; title?: string } | null;
     const url = body?.url ?? '';

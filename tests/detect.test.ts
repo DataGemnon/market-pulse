@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { detectShocks, detectFlags, type Bar } from '@/lib/shocks/detect';
+import { detectShocks, detectFlags, meetsShockBar, type AssetFlag, type Bar } from '@/lib/shocks/detect';
+import { englishOnly } from '@/lib/shocks/explain';
+import { looksFrench } from '@/lib/language';
 import { SHOCK_BASKET } from '@/lib/shocks/basket';
 
 function loadFixture(name: string): Map<string, Bar[]> {
@@ -63,5 +65,53 @@ describe('detectFlags', () => {
     it('does not compare across a data gap', () => {
         const bars = [...flat(70), { t: 70 * 60 + 3600, close: 90 }];
         expect(detectFlags(bars, spec)).toEqual([]);
+    });
+});
+
+describe('meetsShockBar (the bar for showing a shock)', () => {
+    const flag = (symbol: string, movePct: number): AssetFlag => ({ symbol, label: symbol, t: 0, movePct, zScore: 5 });
+
+    it('rejects the false alert seen in production: S&P 500 -0.33% with the Nasdaq', () => {
+        expect(meetsShockBar([flag('SPY.US', -0.33), flag('QQQ.US', -0.4)], SHOCK_BASKET)).toBe(false);
+    });
+
+    it('does not let S&P 500 and Nasdaq confirm each other', () => {
+        expect(meetsShockBar([flag('SPY.US', -0.8), flag('QQQ.US', -1.0)], SHOCK_BASKET)).toBe(false);
+    });
+
+    it('does not let the two dollar pairs confirm each other', () => {
+        expect(meetsShockBar([flag('EURUSD.FOREX', 0.4), flag('USDJPY.FOREX', -0.5)], SHOCK_BASKET)).toBe(false);
+    });
+
+    it('accepts two independent markets moving enough', () => {
+        expect(meetsShockBar([flag('SPY.US', -0.5), flag('XAUUSD.FOREX', 0.6)], SHOCK_BASKET)).toBe(true);
+    });
+
+    it('accepts one asset beyond its solo size', () => {
+        expect(meetsShockBar([flag('QQQ.US', 1.5)], SHOCK_BASKET)).toBe(true);
+    });
+
+    it('keeps the past real shocks and drops their small precursors', () => {
+        for (const name of ['tariff-pause-2025-04-09', 'cpi-2022-09-13', 'powell-report-2025-07-16']) {
+            expect(detectShocks(loadFixture(name), SHOCK_BASKET)).toHaveLength(1);
+        }
+    });
+});
+
+describe('English-only shock explanations', () => {
+    const shock = { id: 's', startedAt: 0, endedAt: 0, severity: 'moderate' as const, assets: [] };
+    const base = { status: 'ok' as const, confidence: 'probable' as const, channels: [], sources: [], pattern: '', generatedAt: '' };
+
+    it('spots French text and leaves English alone', () => {
+        expect(looksFrench('Cause pas encore identifiée')).toBe(true);
+        expect(looksFrench('La Fed a surpris le marché avec une hausse')).toBe(true);
+        expect(looksFrench('The Fed surprised the market with a hike in the afternoon')).toBe(false);
+    });
+
+    it('replaces a stored French explanation with the English fallback', () => {
+        const stored = { ...base, cause: 'Cause pas encore identifiée', lesson: 'Les actions baissent.' };
+        expect(englishOnly(shock, stored).cause).toBe('Cause not identified yet');
+        const english = { ...base, cause: 'Hot CPI print at 8:30 ET', lesson: 'Rates up, stocks down.' };
+        expect(englishOnly(shock, english)).toBe(english);
     });
 });

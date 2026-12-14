@@ -149,7 +149,7 @@ function StockNewsSummaryCard({ symbol }: { symbol: string }) {
                                         </p>
                                         <div className="flex justify-between items-center mt-1">
                                             <span className="text-[11px] text-slate-500">{article.site}</span>
-                                            <span className="text-[11px] text-slate-600">{new Date(article.publishedDate).toLocaleDateString()}</span>
+                                            <span className="text-[11px] text-slate-600">{new Date(article.publishedDate).toLocaleDateString('en-US')}</span>
                                         </div>
                                     </div>
                                     <ExternalLink size={12} className="text-slate-600 group-hover/link:text-cyan-400 mt-1 flex-shrink-0" />

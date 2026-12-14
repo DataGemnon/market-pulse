@@ -26,7 +26,7 @@ function getCurrencySymbol(currency?: string): string {
 
 function formatCurrency(value: number, currency?: string): string {
     const symbol = getCurrencySymbol(currency);
-    return `${symbol}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${symbol}${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 interface WatchlistProps {

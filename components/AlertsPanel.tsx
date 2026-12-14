@@ -29,7 +29,7 @@ const AlertsPanel = ({ missedNews = [] }: AlertsPanelProps) => {
                                             {article.title}
                                         </h4>
                                         <div className="mt-1 text-[11px] text-slate-600">
-                                            {new Date(article.publishedDate).toLocaleDateString()}
+                                            {new Date(article.publishedDate).toLocaleDateString('en-US')}
                                         </div>
                                     </div>
                                 </div>

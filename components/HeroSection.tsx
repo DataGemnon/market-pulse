@@ -8,7 +8,7 @@ const stats = [
     { icon: BarChart3, label: 'Real-Time Data',   desc: 'Live quotes & indices' },
     { icon: Brain,     label: 'AI Analysis',      desc: 'Claude-powered insights' },
     { icon: Bell,      label: 'Smart Alerts',     desc: 'Price & analyst alerts' },
-    { icon: Zap,       label: 'Earnings Tracker', desc: 'Never miss a report' },
+    { icon: Zap,       label: 'Shock Alerts',     desc: 'Market-wide moves explained' },
 ];
 
 const HeroSection = () => {

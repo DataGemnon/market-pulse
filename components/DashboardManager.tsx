@@ -6,13 +6,11 @@ import { TrendingUp, TrendingDown, Bell, BellRing, X, ArrowUp, ArrowDown, Sparkl
 import type { User } from '@supabase/supabase-js';
 
 // ── Data types ─────────────────────────────────────────────────────────────
-import { StockQuote, NewsArticle, WatchlistItem, RatingChange, Position, UpcomingEarnings, PriceAlert } from '@/types';
-import type { EarningsPreviewResult } from '@/types';
+import { StockQuote, NewsArticle, WatchlistItem, RatingChange, Position, PriceAlert } from '@/types';
 
 // ── Data actions (server actions — non-AI, proven reliable) ───────────────
 import { getStockQuoteAction, getBatchQuotesAction, getMarketNewsAction } from '@/actions/quotes';
 import { getWatchlistRatingChangesAction } from '@/actions/analyst';
-import { getWatchlistEarningsAction } from '@/actions/earnings';
 import { sendNotification } from '@/lib/notifications';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
@@ -23,10 +21,8 @@ import {
 } from '@/actions/db';
 
 // ── Components ─────────────────────────────────────────────────────────────
-import EarningsPreviewPanel from '@/components/EarningsPreviewPanel';
 import NewsFeed from '@/components/NewsFeed';
 import Watchlist from '@/components/Watchlist';
-import EarningsCalendar from '@/components/EarningsCalendar';
 import ShockAlerts from '@/components/mvp/ShockAlerts';
 import WatchlistEvents from '@/components/mvp/WatchlistEvents';
 import MacroCards from '@/components/mvp/MacroCards';
@@ -38,10 +34,6 @@ import { publishWatchlist } from '@/hooks/useSharedWatchlist';
 async function fetchStockRecaps(quotes: StockQuote[], newsMap: Record<string, string[]>): Promise<Record<string, string>> {
     const res = await fetch('/api/stock-recap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quotes, newsMap }) });
     return res.ok ? res.json() : {};
-}
-async function fetchEarningsPreviews(earnings: UpcomingEarnings[]): Promise<EarningsPreviewResult[]> {
-    const res = await fetch('/api/earnings-preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ earnings }) });
-    return res.ok ? res.json() : [];
 }
 
 function formatCurrency(value: number, currency?: string): string {
@@ -63,12 +55,9 @@ export default function DashboardManager() {
     const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
     const [recentlyTriggered, setRecentlyTriggered] = useState<PriceAlert[]>([]);
     const [quotes, setQuotes] = useState<StockQuote[]>([]);
-    const [earnings, setEarnings] = useState<UpcomingEarnings[]>([]);
     const [ratingAlerts, setRatingAlerts] = useState<RatingChange[]>([]);
     const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
     const [stockRecaps, setStockRecaps] = useState<Record<string, string>>({});
-    const [earningsPreviews, setEarningsPreviews] = useState<EarningsPreviewResult[]>([]);
-    const [earningsPreviewLoading, setEarningsPreviewLoading] = useState(false);
 
     // Track which alert IDs we've notified to avoid duplicate browser notifications
     const notifiedAlertIds = useRef<Set<string>>(new Set());
@@ -204,15 +193,13 @@ export default function DashboardManager() {
         if (watchlist.length === 0) return;
 
         const fetchData = async () => {
-            const [batchQuotes, newsResults, ratingChanges, earningsRes] = await Promise.all([
+            const [batchQuotes, newsResults, ratingChanges] = await Promise.all([
                 getBatchQuotesAction(watchlist).catch(() => [] as StockQuote[]),
                 getMarketNewsAction(watchlist).catch(() => [] as NewsArticle[]),
                 getWatchlistRatingChangesAction(watchlist).catch(() => []),
-                getWatchlistEarningsAction(watchlist).catch(() => [] as UpcomingEarnings[]),
             ]);
 
             setQuotes(batchQuotes);
-            setEarnings(earningsRes);
 
             const now = new Date();
             const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
@@ -228,15 +215,6 @@ export default function DashboardManager() {
                 newsMap[article.symbol].push(article.title);
             });
             fetchStockRecaps(batchQuotes, newsMap).then(setStockRecaps).catch(() => {});
-
-            // ── Non-blocking: earnings preview for today/tomorrow ──
-            if (earningsRes.length > 0) {
-                setEarningsPreviewLoading(true);
-                fetchEarningsPreviews(earningsRes)
-                    .then(setEarningsPreviews)
-                    .catch(() => {})
-                    .finally(() => setEarningsPreviewLoading(false));
-            }
         };
 
         fetchData();
@@ -583,12 +561,6 @@ export default function DashboardManager() {
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                     <WatchlistEvents watchlist={watchlist} />
                     <MacroCards watchlist={watchlist} />
-                </div>
-
-                {/* Earnings: the calendar, with a preview when one of your stocks reports soon */}
-                <div className={`grid grid-cols-1 gap-6 ${earningsPreviewLoading || earningsPreviews.length > 0 ? 'xl:grid-cols-2' : ''}`}>
-                    <EarningsCalendar earnings={earnings} />
-                    <EarningsPreviewPanel previews={earningsPreviews} loading={earningsPreviewLoading} />
                 </div>
             </div>
         </div>

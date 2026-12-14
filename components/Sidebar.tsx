@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
     LayoutDashboard, TrendingUp, Globe, BarChart2,
-    Users, Zap, MessageSquare,
+    Users, MessageSquare,
 } from 'lucide-react';
 
 const NAV = [
@@ -12,7 +12,6 @@ const NAV = [
     { id: 'sectors',      label: 'Sector Heatmap',  icon: BarChart2        },
     { id: 'dashboard',    label: 'Dashboard',      icon: LayoutDashboard },
     { id: 'analyst',      label: 'Analyst Picks',   icon: Users            },
-    { id: 'impact',       label: 'Market Impact',   icon: Zap              },
     { id: 'voices',       label: 'Market Voices',   icon: MessageSquare    },
 ];
 

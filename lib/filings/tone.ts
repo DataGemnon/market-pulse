@@ -18,4 +18,4 @@ export function normalizeTone(value: unknown): Tone {
     return 'neutral';
 }
 
-export const TONE_LABEL: Record<Tone, string> = { positive: 'Positive', neutral: 'Neutre', negative: 'Négative' };
+export const TONE_LABEL: Record<Tone, string> = { positive: 'Positive', neutral: 'Neutral', negative: 'Negative' };

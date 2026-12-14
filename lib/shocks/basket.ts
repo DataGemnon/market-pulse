@@ -11,7 +11,7 @@ export const SHOCK_BASKET: AssetSpec[] = [
     { symbol: 'EXW1.XETRA', label: 'Euro Stoxx 50', kind: 'equity', minMovePct: 0.3, soloMovePct: 1.2 },
     { symbol: 'EURUSD.FOREX', label: 'EUR/USD', kind: 'fx', minMovePct: 0.2, soloMovePct: 0.7 },
     { symbol: 'USDJPY.FOREX', label: 'USD/JPY', kind: 'fx', minMovePct: 0.2, soloMovePct: 0.8 },
-    { symbol: 'XAUUSD.FOREX', label: 'Or', kind: 'commodity', minMovePct: 0.3, soloMovePct: 1.2 },
+    { symbol: 'XAUUSD.FOREX', label: 'Gold', kind: 'commodity', minMovePct: 0.3, soloMovePct: 1.2 },
     { symbol: 'BTC-USD.CC', label: 'Bitcoin', kind: 'crypto', minMovePct: 1, soloMovePct: 4 },
 ];
 

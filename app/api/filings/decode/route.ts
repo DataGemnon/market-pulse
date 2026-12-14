@@ -11,7 +11,7 @@ export const maxDuration = 60;
 export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => null)) as { url?: string; symbol?: string; title?: string } | null;
     const url = body?.url ?? '';
-    if (!isOfficialDocUrl(url)) return NextResponse.json({ error: 'Document non autorisé' }, { status: 400 });
+    if (!isOfficialDocUrl(url)) return NextResponse.json({ error: 'Document not allowed' }, { status: 400 });
     if (!isAiEnabled()) return NextResponse.json(await analyzeFiling(url, '', ''));
 
     const limited = await guardAiRoute(req, { route: 'filing-decode', anonPerHour: 20, userPerHour: 60 });

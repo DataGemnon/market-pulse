@@ -26,7 +26,7 @@ const EUROPE = new Set(['^FCHI', '^GDAXI', '^FTSE']);
 const currentSlot = () => Math.floor(Date.now() / 1000 / SLOT_SEC);
 
 const nowParis = () =>
-    new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'full', timeStyle: 'short' });
+    new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', dateStyle: 'full', timeStyle: 'short' });
 
 const toMove = (i: { name: string; changesPercentage: number }): IndexMove => ({ name: i.name, changePct: i.changesPercentage });
 
@@ -54,9 +54,9 @@ async function recentShockLines(): Promise<string[]> {
             .filter(s => s.startedAt >= since)
             .slice(0, 3)
             .map(s => {
-                const moves = s.assets.map(a => `${a.label} ${a.movePct >= 0 ? '+' : ''}${a.movePct.toFixed(2)} %`).join(', ');
-                const cause = s.explanation.status === 'ok' ? ` Cause : ${s.explanation.cause} (${s.explanation.confidence}).` : '';
-                return `Choc ${s.severity} à ${new Date(s.startedAt * 1000).toISOString().slice(0, 16)} UTC : ${moves}.${cause}`;
+                const moves = s.assets.map(a => `${a.label} ${a.movePct >= 0 ? '+' : ''}${a.movePct.toFixed(2)}%`).join(', ');
+                const cause = s.explanation.status === 'ok' ? ` Cause: ${s.explanation.cause} (${s.explanation.confidence}).` : '';
+                return `${s.severity} shock at ${new Date(s.startedAt * 1000).toISOString().slice(0, 16)} UTC: ${moves}.${cause}`;
             });
     } catch {
         return [];
@@ -67,7 +67,7 @@ function nearbyMacro(): string[] {
     const now = Date.now();
     return MACRO_CALENDAR
         .filter(e => Math.abs(new Date(e.at).getTime() - now) <= 36 * 3600 * 1000)
-        .map(e => `${MACRO_INFO[e.type].name} : ${new Date(e.at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' })} (heure de Paris)`);
+        .map(e => `${MACRO_INFO[e.type].name}: ${new Date(e.at).toLocaleString('en-GB', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' })} (Paris time)`);
 }
 
 async function snapshot() {
@@ -112,7 +112,7 @@ const emptyWhy = (status: MarketBriefWhy['status']): MarketBriefWhy =>
 export async function getMarketWhy(): Promise<MarketBriefWhy> {
     if (!isAiEnabled()) return emptyWhy('ai_unavailable');
     try {
-        return await unstable_cache(generateWhy, ['market-brief-why-v1', String(currentSlot())], { revalidate: SLOT_SEC })();
+        return await unstable_cache(generateWhy, ['market-brief-why-v2-en', String(currentSlot())], { revalidate: SLOT_SEC })();
     } catch (error) {
         console.error('market brief (why) failed:', error);
         return emptyWhy(isAccountProblem(error) ? 'ai_unavailable' : 'error');
@@ -139,7 +139,7 @@ export async function getMarketForYou(symbols: string[], why: MarketBriefWhy): P
     if (symbols.length === 0 || why.status !== 'ok') return null;
     const key = [...symbols].map(s => s.toUpperCase()).sort().join(',');
     try {
-        return await unstable_cache(() => generateForYou(symbols, why), ['market-brief-for-you-v1', String(currentSlot()), key], { revalidate: SLOT_SEC })();
+        return await unstable_cache(() => generateForYou(symbols, why), ['market-brief-for-you-v2-en', String(currentSlot()), key], { revalidate: SLOT_SEC })();
     } catch (error) {
         console.error('market brief (for you) failed:', error);
         return null;

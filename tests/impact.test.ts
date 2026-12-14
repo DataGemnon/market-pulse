@@ -29,9 +29,9 @@ describe('readImpact', () => {
             symbol: 'NVDA', benchmark: 'S&P 500', beta: 1.8, benchmarkMovePct: -1.2,
             expectedMovePct: -2.16, dayChangePct: -6, benchmarkDayChangePct: -1.5,
         });
-        expect(text).toContain('1,8 fois le S&P 500');
-        expect(text).toContain('nettement moins bien');
-        expect(text).not.toMatch(/achet|vend|conseil/i);
+        expect(text).toContain('1.8 times the S&P 500');
+        expect(text).toContain('markedly worse');
+        expect(text).not.toMatch(/\bbuy\b|\bsell\b|advice|should/i);
     });
 });
 
@@ -41,7 +41,7 @@ describe('isNotableImpact', () => {
     it('hides a low-beta stock that simply followed the market (the "dans la norme" case)', () => {
         const row = { ...base, beta: 0.4, expectedMovePct: -0.12, dayChangePct: -0.5, benchmarkDayChangePct: -0.8 };
         expect(isNotableImpact(row)).toBe(false);
-        expect(readImpact(row)).not.toMatch(/dans la norme/);
+        expect(readImpact(row)).not.toMatch(/normal range|in line/);
     });
 
     it('shows a stock that moves unlike its beta', () => {

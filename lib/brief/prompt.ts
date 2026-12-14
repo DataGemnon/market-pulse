@@ -11,7 +11,7 @@ export type StockMove = { symbol: string; name: string; changePct: number };
 export type MarketBriefWhy = {
     status: 'ok' | 'ai_unavailable' | 'error';
     headline: string;      // one short line: direction and main cause
-    explanation: string;   // 2 to 3 sentences in plain French
+    explanation: string;   // 2 to 3 sentences in plain English
     watch: string;         // one thing worth following next, never an action to take
     generatedAt: string;
 };
@@ -22,21 +22,21 @@ export type MarketBriefForYou = {
     tone: 'positive' | 'negative' | 'mixed';
 };
 
-const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)} %`;
+const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
 
 export function describeIndices(indices: IndexMove[]): string {
-    return indices.map(i => `${i.name} ${signed(i.changePct)}`).join(' | ') || 'indisponible';
+    return indices.map(i => `${i.name} ${signed(i.changePct)}`).join(' | ') || 'unavailable';
 }
 
 /** One unambiguous line the model must stay consistent with. */
 export function marketDirection(us: IndexMove[], europe: IndexMove[]): string {
     const avg = (list: IndexMove[]) => (list.length ? list.reduce((s, i) => s + i.changePct, 0) / list.length : null);
     const label = (value: number | null, zone: string) =>
-        value === null ? `${zone} : pas de données`
-            : value > 0.4 ? `${zone} : EN HAUSSE (${signed(value)} en moyenne)`
-                : value < -0.4 ? `${zone} : EN BAISSE (${signed(value)} en moyenne)`
-                    : `${zone} : QUASI STABLE (${signed(value)} en moyenne)`;
-    return `${label(avg(us), 'États-Unis')} ; ${label(avg(europe), 'Europe')}`;
+        value === null ? `${zone}: no data`
+            : value > 0.4 ? `${zone}: UP (${signed(value)} on average)`
+                : value < -0.4 ? `${zone}: DOWN (${signed(value)} on average)`
+                    : `${zone}: ROUGHLY FLAT (${signed(value)} on average)`;
+    return `${label(avg(us), 'United States')}; ${label(avg(europe), 'Europe')}`;
 }
 
 export function buildWhyPrompt(input: {
@@ -52,34 +52,34 @@ export function buildWhyPrompt(input: {
 }): string {
     const topSectors = [...input.sectors].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct)).slice(0, 4);
     const news = input.news.map((n, i) => `[${i + 1}] ${n.source}, ${n.publishedAt}\n${n.title}\n${n.text}`).join('\n\n');
-    return `Tu écris le point marché d'une application pour investisseurs particuliers débutants, en français.
-Nous sommes le ${input.nowParis} (heure de Paris).
+    return `You write the market update of an app for beginner retail investors, in English.
+It is ${input.nowParis} (Paris time).
 
-CHIFFRES EN DIRECT (ils font foi, ton texte doit être cohérent avec eux) :
+LIVE NUMBERS (they are the ground truth; your text must be consistent with them):
 ${marketDirection(input.us, input.europe)}
-États-Unis : ${describeIndices(input.us)}
-Europe : ${describeIndices(input.europe)}
-Asie : ${describeIndices(input.asia)}
-Secteurs américains les plus en mouvement : ${describeIndices(topSectors)}
+United States: ${describeIndices(input.us)}
+Europe: ${describeIndices(input.europe)}
+Asia: ${describeIndices(input.asia)}
+Biggest-moving US sectors: ${describeIndices(topSectors)}
 
-CHOCS DE MARCHÉ DÉTECTÉS (dernières 24 h) :
-${input.shocks.length ? input.shocks.join('\n') : 'aucun'}
+MARKET SHOCKS DETECTED (last 24 h):
+${input.shocks.length ? input.shocks.join('\n') : 'none'}
 
-RENDEZ-VOUS MACRO (hier, aujourd'hui, demain) :
-${input.macro.length ? input.macro.join('\n') : 'aucun'}
+MACRO EVENTS (yesterday, today, tomorrow):
+${input.macro.length ? input.macro.join('\n') : 'none'}
 
-ACTUALITÉS DES DERNIÈRES 24 H (pour trouver POURQUOI ça bouge) :
-${news || 'aucune'}
+NEWS FROM THE LAST 24 H (to find WHY markets move):
+${news || 'none'}
 
-Écris un objet JSON :
-- "headline" : une phrase de 15 mots maximum qui dit dans quel sens vont les marchés et la cause principale.
-- "explanation" : 2 à 3 phrases simples : ce qui fait monter ou baisser les indices aujourd'hui (nomme l'événement précis : chiffre d'inflation, décision de banque centrale, résultats d'une grande entreprise, déclaration politique…), et pourquoi cela joue sur les cours, expliqué à quelqu'un qui n'a jamais investi. Si l'Europe et les États-Unis divergent, dis-le.
-- "watch" : une phrase sur le prochain élément à suivre (un chiffre, une décision, une publication), sans dire quoi faire.
-Règles :
-- Si les actualités ne donnent pas de cause claire, dis-le honnêtement (« sans déclencheur net ») au lieu d'en inventer une.
-- Pas de ticker d'ETF (dis « le Nasdaq », « le S&P 500 », pas QQQ ou SPY). Pas de jargon sans explication.
+Write a JSON object:
+- "headline": one sentence of at most 15 words saying which way markets are going and the main cause.
+- "explanation": 2 to 3 simple sentences: what is pushing the indices up or down today (name the specific event: an inflation print, a central bank decision, a big company's earnings, a political statement...), and why it affects prices, explained to someone who has never invested. If Europe and the US diverge, say so.
+- "watch": one sentence on the next thing to follow (a data release, a decision, an earnings report), without saying what to do.
+Rules:
+- If the news gives no clear cause, say so honestly ("no clear trigger") instead of making one up.
+- No ETF tickers (say "the Nasdaq", "the S&P 500", not QQQ or SPY). No jargon without an explanation.
 - ${input.noAdviceRule}
-Réponds uniquement avec l'objet JSON {"headline":"...","explanation":"...","watch":"..."}.`;
+Answer only with the JSON object {"headline":"...","explanation":"...","watch":"..."}.`;
 }
 
 export function forYouTone(moves: StockMove[]): MarketBriefForYou['tone'] {
@@ -92,13 +92,13 @@ export function buildForYouPrompt(input: { why: MarketBriefWhy; moves: StockMove
         .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
         .map(m => `${m.name || m.symbol} (${m.symbol}) ${signed(m.changePct)}`)
         .join(', ');
-    return `Contexte de marché du jour, déjà expliqué au lecteur : ${input.why.headline} ${input.why.explanation}
-Indices : ${describeIndices(input.indices)}
-Variations du jour des titres que suit le lecteur : ${moves}
+    return `Today's market context, already explained to the reader: ${input.why.headline} ${input.why.explanation}
+Indices: ${describeIndices(input.indices)}
+Today's moves of the stocks the reader follows: ${moves}
 
-Écris 2 phrases en français simple, 45 mots maximum au total, pour lui dire ce que la séance change pour SES titres :
-1. Comment ses titres ont réagi par rapport au marché (cite les plus gros écarts avec leurs chiffres).
-2. Si un lien avec la cause du jour est plausible (secteur, pays, devise, taux), explique-le ; sinon dis qu'un mouvement propre à l'entreprise est possible.
-Décris, n'oriente pas : ${input.noAdviceRule}
-Réponds uniquement avec les 2 phrases.`;
+Write 2 sentences in plain English, 45 words at most in total, telling them what today's session means for THEIR stocks:
+1. How their stocks reacted compared with the market (cite the biggest gaps with their numbers).
+2. If a link with today's cause is plausible (sector, country, currency, rates), explain it; otherwise say a company-specific move is possible.
+Describe, do not steer: ${input.noAdviceRule}
+Answer only with the 2 sentences.`;
 }

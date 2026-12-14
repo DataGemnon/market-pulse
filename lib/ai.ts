@@ -59,6 +59,6 @@ export function parseJsonObject<T>(raw: string): T | null {
 
 /** The wording rule every MVP prompt shares: information and education, never advice. */
 export const NO_ADVICE_RULE =
-    "Tu donnes de l'information et de la pédagogie, jamais de conseil en investissement : " +
-    "pas de recommandation d'achat, de vente ou de conservation, pas d'objectif de cours de ta part, " +
-    'pas de « il faut », pas de suggestion adaptée à la situation du lecteur.';
+    'You provide information and education, never investment advice: ' +
+    'no recommendation to buy, sell or hold, no price target of your own, ' +
+    'no "you should", no suggestion tailored to the reader\'s situation. Write in English.';

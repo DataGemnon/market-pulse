@@ -7,7 +7,7 @@ import { COVER_PAGE_MAX_CHARS, edgarFolder, htmlToText, pickPressReleaseExhibit 
 import { normalizeTone, type FilingAnalysis, type Tone } from './tone';
 
 /**
- * Reads one official document (SEC or AMF) with Claude: a plain-French
+ * Reads one official document (SEC or AMF) with Claude: a plain-English
  * summary plus the tone of the news for the company (positive, neutral,
  * negative). One analysis per document for every user, cached 30 days, so a
  * page view never triggers a new Claude call for a document already read.
@@ -52,7 +52,7 @@ async function withPressRelease(url: string, text: string): Promise<string> {
         const exhibit = pickPressReleaseExhibit(index);
         if (!exhibit) return text;
         const exhibitText = htmlToText(await (await fetchOk(`${folder}/${exhibit}`)).text());
-        return `${text}\n\n[Annexe jointe : ${exhibit}]\n${exhibitText}`;
+        return `${text}\n\n[Attached exhibit: ${exhibit}]\n${exhibitText}`;
     } catch (error) {
         console.error('8-K exhibit lookup failed:', error);
         return text;
@@ -64,26 +64,26 @@ async function documentContent(url: string): Promise<Anthropic.ContentBlockParam
     const text = await withPressRelease(url, htmlToText(await (await fetchOk(url)).text()));
     if (text.length < 40) throw new DocumentFetchError(`empty document ${url}`);
     const cut = text.length > MAX_TEXT_CHARS;
-    return { type: 'text', text: `${cut ? '[Document tronqué : seul le début est fourni]\n' : ''}${text.slice(0, MAX_TEXT_CHARS)}` };
+    return { type: 'text', text: `${cut ? '[Document truncated: only the beginning is provided]\n' : ''}${text.slice(0, MAX_TEXT_CHARS)}` };
 }
 
-const TONE_RULE = `"tone" : "positive", "neutral" ou "negative". C'est la tonalité de la nouvelle pour l'entreprise, au vu du seul document :
-- "positive" : le document contient une bonne nouvelle nette pour l'entreprise (résultats en hausse, contrat important, relèvement de perspectives, achat d'actions par un dirigeant…).
-- "negative" : il contient une mauvaise nouvelle nette (baisse des résultats, perspectives abaissées, perte, litige, départ subit d'un dirigeant clé, vente massive…).
-- "neutral" : document de routine, nouvelle mitigée, ou rien qui permette de trancher. En cas de doute, "neutral".
-"toneReason" : une phrase factuelle qui justifie la tonalité avec un élément précis du document.
-Ce n'est ni une prévision de cours, ni un objectif de cours, ni une recommandation : ne parle pas de ce que le lecteur devrait faire.`;
+const TONE_RULE = `"tone": "positive", "neutral" or "negative". This is the tone of the news for the company, based on the document alone:
+- "positive": the document contains clearly good news for the company (higher results, a major contract, raised outlook, share purchase by an executive...).
+- "negative": it contains clearly bad news (lower results, cut outlook, a loss, litigation, sudden departure of a key executive, large sale...).
+- "neutral": routine document, mixed news, or nothing that allows a call. When in doubt, "neutral".
+"toneReason": one factual sentence that justifies the tone with a specific element of the document.
+This is not a price forecast, a price target or a recommendation: do not say what the reader should do.`;
 
 async function analyze(url: string, symbol: string, title: string): Promise<FilingAnalysis> {
-    const prompt = `Voici une publication officielle de la société ${symbol} (« ${title} »).
-Explique-la en français à un investisseur particulier qui découvre la finance. Réponds avec un objet JSON :
-- "summary" : ce qui a été publié, en 2 phrases, avec les chiffres clés exacts du document.
-- "keyPoints" : 3 à 5 points factuels tirés du document (chiffres, dates, noms).
-- "whyItMatters" : 2 phrases sur pourquoi ce type d'information peut compter, de façon générale.
+    const prompt = `Here is an official filing by ${symbol} ("${title}").
+Explain it in English to a retail investor who is new to finance, even if the document is in French. Answer with a JSON object:
+- "summary": what was published, in 2 sentences, with the exact key figures from the document.
+- "keyPoints": 3 to 5 factual points taken from the document (figures, dates, names).
+- "whyItMatters": 2 sentences on why this kind of information can matter, in general terms.
 - ${TONE_RULE}
 ${NO_ADVICE_RULE}
-N'utilise que le contenu du document. Si une information manque, ne l'invente pas.
-Réponds uniquement avec l'objet JSON {"summary":"...","keyPoints":["..."],"whyItMatters":"...","tone":"...","toneReason":"..."}.`;
+Use only the content of the document. If something is missing, do not make it up.
+Answer only with the JSON object {"summary":"...","keyPoints":["..."],"whyItMatters":"...","tone":"...","toneReason":"..."}.`;
 
     const response = await getAiClient().messages.create({
         model: AI_MODEL,
@@ -112,7 +112,7 @@ const failed = (status: Exclude<FilingAnalysis['status'], 'ok'>): FilingAnalysis
 export async function analyzeFiling(url: string, symbol: string, title: string): Promise<FilingAnalysis> {
     if (!isAiEnabled()) return failed('ai_unavailable');
     try {
-        return await unstable_cache(() => analyze(url, symbol, title), ['filing-analysis-v2', url], { revalidate: 30 * 86400 })();
+        return await unstable_cache(() => analyze(url, symbol, title), ['filing-analysis-v3-en', url], { revalidate: 30 * 86400 })();
     } catch (error) {
         console.error(`filing analysis failed for ${url}:`, error);
         if (error instanceof DocumentFetchError) return failed('document_unreachable');

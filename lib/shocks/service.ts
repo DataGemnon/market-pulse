@@ -4,8 +4,8 @@ import { unstable_cache } from 'next/cache';
 import { AI_MODEL, NO_ADVICE_RULE, WEB_SEARCH_TOOL, getAiClient, isAccountProblem, isAiEnabled, parseJsonObject, responseText } from '@/lib/ai';
 import { getStore, isStoreConfigured } from '@/lib/store';
 import { SHOCK_BASKET } from './basket';
-import { detectShocks, type Shock } from './detect';
-import { buildShockPrompt, fallbackExplanation, sanitizeExplanation, searchResultUrls, type ShockExplanation } from './explain';
+import { detectShocks, normalizeSeverity, type Shock } from './detect';
+import { buildShockPrompt, describePattern, fallbackExplanation, normalizeConfidence, sanitizeExplanation, searchResultUrls, type ShockExplanation } from './explain';
 import { fetchLiveTicks, getBasketSeries } from './series';
 
 export type ShockWithExplanation = Shock & { explanation: ShockExplanation };
@@ -64,10 +64,15 @@ const fromRow = (row: ShockRow): ShockWithExplanation => {
         id: row.id,
         startedAt: Date.parse(row.started_at) / 1000,
         endedAt: Date.parse(row.ended_at) / 1000,
-        severity: row.severity,
+        severity: normalizeSeverity(row.severity),
         assets: row.assets,
     };
-    return { ...shock, explanation: row.explanation ?? fallbackExplanation(shock, 'ai_unavailable') };
+    if (!row.explanation) return { ...shock, explanation: fallbackExplanation(shock, 'ai_unavailable') };
+    // Older rows were written in French: the pattern and labels are recomputed in English
+    return {
+        ...shock,
+        explanation: { ...row.explanation, confidence: normalizeConfidence(row.explanation.confidence), pattern: describePattern(shock.assets) },
+    };
 };
 
 export type ScanResult = { ticks: number; shocks: number; explained: number; skipped?: string };

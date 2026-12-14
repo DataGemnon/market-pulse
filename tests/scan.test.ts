@@ -86,7 +86,7 @@ vi.mock('@/lib/ai', async importOriginal => ({
                     stop_reason: 'end_turn',
                     content: [
                         { type: 'web_search_tool_result', content: [{ type: 'web_search_result', url: 'https://truthsocial.com/x', title: 'post' }] },
-                        { type: 'text', text: '{"cause":"Pause de 90 jours sur les droits de douane annoncée à 19h18","confidence":"confirmée","lesson":"…","channels":[],"sources":[{"title":"post","url":"https://truthsocial.com/x"},{"title":"fake","url":"https://made-up.example"}]}' },
+                        { type: 'text', text: '{"cause":"Pause de 90 jours sur les droits de douane annoncée à 19h18","confidence":"confirmed","lesson":"…","channels":[],"sources":[{"title":"post","url":"https://truthsocial.com/x"},{"title":"fake","url":"https://made-up.example"}]}' },
                     ],
                 };
             },

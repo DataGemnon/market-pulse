@@ -15,7 +15,7 @@ const SYMBOL_RE = /^[A-Z0-9^.\-]{1,20}$/i;
 export async function POST(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     if (!(await rateLimit(`shock-impact:${ip}`, 60, 3600))) {
-        return NextResponse.json({ error: 'Trop de requêtes' }, { status: 429 });
+        return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
 
     const body = (await req.json().catch(() => null)) as { shockId?: string; symbols?: string[] } | null;
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
     // The shock comes from our own detection, never from the request body
     const shock = (await listRecentShocks()).find(s => s.id === body.shockId);
-    if (!shock) return NextResponse.json({ error: 'Choc inconnu' }, { status: 404 });
+    if (!shock) return NextResponse.json({ error: 'Unknown shock' }, { status: 404 });
 
     const benchmarks = [...new Set(symbols.map(s => benchmarkFor(s).symbol))];
     const [dayChanges, benchCloses, stockCloses] = await Promise.all([

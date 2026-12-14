@@ -76,28 +76,25 @@ export function computeBeta(stock: DailyClose[], benchmark: DailyClose[]): numbe
     return varB > 0 ? cov / varB : null;
 }
 
-const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1).replace('.', ',')} %`;
-const times = (value: number) => value.toFixed(1).replace('.', ',');
-const startsWithVowel = (name: string) => /^[AEIOUY]/i.test(name);
-const theName = (name: string) => (startsWithVowel(name) ? `l'${name}` : `le ${name}`);
-const toName = (name: string) => (startsWithVowel(name) ? `à l'${name}` : `au ${name}`);
+const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
+const times = (value: number) => value.toFixed(1);
 
-/** One plain-French sentence; describes, never recommends. */
+/** One plain-English sentence; describes, never recommends. */
 export function readImpact(row: ImpactInput): string {
-    if (row.beta === null) return "Pas assez d'historique pour mesurer la sensibilité de ce titre.";
+    if (row.beta === null) return 'Not enough history to measure how sensitive this stock is.';
     const sensitivity = Math.abs(row.beta) < 0.5
-        ? `réagit peu ${toName(row.benchmark)} (bêta ${times(row.beta)})`
-        : `bouge en moyenne ${times(row.beta)} fois ${theName(row.benchmark)}`;
+        ? `reacts little to the ${row.benchmark} (beta ${times(row.beta)})`
+        : `moves on average ${times(row.beta)} times the ${row.benchmark}`;
     if (row.expectedMovePct === null || row.benchmarkMovePct === null) {
-        return `Ce titre ${sensitivity}. Pas de mesure de ${theName(row.benchmark)} pendant ce choc (marché fermé ou cotation pas encore disponible).`;
+        return `This stock ${sensitivity}. No ${row.benchmark} reading during this shock (market closed or quote not available yet).`;
     }
-    const base = `Ce titre ${sensitivity}. Pendant le choc, ${theName(row.benchmark)} a fait ${pct(row.benchmarkMovePct)} : mouvement attendu d'environ ${pct(row.expectedMovePct)}.`;
+    const base = `This stock ${sensitivity}. During the shock the ${row.benchmark} moved ${pct(row.benchmarkMovePct)}: expected move about ${pct(row.expectedMovePct)}.`;
     // Compare like with like: the stock's day against what its beta implies for the benchmark's day
     const gap = dayGap(row);
     if (gap === null || Math.abs(gap) < ABNORMAL_GAP_PTS) return base;
     const day = pct(row.dayChangePct ?? 0); // known whenever gap is
     const verdict = gap < 0
-        ? `Il fait nettement moins bien (${day} sur la journée) : une raison propre au titre peut s'ajouter au choc.`
-        : `Il résiste mieux (${day} sur la journée) : une raison propre au titre peut compenser le choc.`;
+        ? `It is doing markedly worse (${day} on the day): a stock-specific reason may be adding to the shock.`
+        : `It is holding up better (${day} on the day): a stock-specific reason may be offsetting the shock.`;
     return `${base} ${verdict}`;
 }

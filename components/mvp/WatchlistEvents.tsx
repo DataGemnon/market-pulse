@@ -16,9 +16,9 @@ const TONE_STYLE: Record<Tone, string> = {
 };
 
 const FAILURE_TEXT: Record<Exclude<FilingAnalysis['status'], 'ok'>, string> = {
-    ai_unavailable: 'Décodage automatique indisponible pour le moment.',
-    document_unreachable: 'Le document officiel n’a pas pu être téléchargé. Réessaie dans quelques minutes ou ouvre-le via le lien.',
-    error: 'Décodage impossible pour ce document. Réessaie dans quelques minutes.',
+    ai_unavailable: 'Automatic decoding unavailable right now.',
+    document_unreachable: 'The official document could not be downloaded. Try again in a few minutes or open it with the link.',
+    error: 'Could not decode this document. Try again in a few minutes.',
 };
 
 function ToneBadge({ entry }: { entry: ToneEntry | undefined | null }) {
@@ -29,7 +29,7 @@ function ToneBadge({ entry }: { entry: ToneEntry | undefined | null }) {
             className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${TONE_STYLE[entry.tone]}`}
             title={entry.toneReason}
         >
-            Nouvelle {TONE_LABEL[entry.tone]}
+            {TONE_LABEL[entry.tone]} news
         </span>
     );
 }
@@ -54,17 +54,17 @@ function DecodeButton({ event }: { event: WatchlistEvent }) {
     if (state === 'idle') {
         return (
             <button onClick={decode} className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:text-cyan-300">
-                <Sparkles size={12} /> Décoder le document
+                <Sparkles size={12} /> Decode the document
             </button>
         );
     }
-    if (state === 'loading') return <span className="text-xs text-slate-500">Lecture du document… (jusqu’à 30 secondes la première fois)</span>;
-    if (state === 'rate_limited') return <span className="text-xs text-slate-500">Trop de décodages cette heure-ci. Réessaie plus tard.</span>;
+    if (state === 'loading') return <span className="text-xs text-slate-500">Reading the document… (up to 30 seconds the first time)</span>;
+    if (state === 'rate_limited') return <span className="text-xs text-slate-500">Too many decodings this hour. Try again later.</span>;
     if (state.status !== 'ok') {
         return (
             <span className="text-xs text-slate-500">
                 {FAILURE_TEXT[state.status]}{' '}
-                <button onClick={decode} className="text-cyan-400 hover:text-cyan-300 font-semibold">Réessayer</button>
+                <button onClick={decode} className="text-cyan-400 hover:text-cyan-300 font-semibold">Retry</button>
             </span>
         );
     }
@@ -76,7 +76,7 @@ function DecodeButton({ event }: { event: WatchlistEvent }) {
                     {state.keyPoints.map(point => <li key={point}>{point}</li>)}
                 </ul>
             )}
-            {state.whyItMatters && <p className="text-sm text-slate-400"><span className="text-slate-300">Pourquoi ça compte : </span>{state.whyItMatters}</p>}
+            {state.whyItMatters && <p className="text-sm text-slate-400"><span className="text-slate-300">Why it matters: </span>{state.whyItMatters}</p>}
         </div>
     );
 }
@@ -114,13 +114,13 @@ export default function WatchlistEvents({ watchlist }: { watchlist: string[] }) 
         !event.important ? null : tones === null ? undefined : tones[event.id] ?? null;
 
     return (
-        <section className={CARD} aria-label="Publications officielles de ta watchlist">
+        <section className={CARD} aria-label="Official filings of your watchlist">
             <div className="p-5 border-b border-white/[0.06] flex items-start gap-3">
                 <FileText className="w-5 h-5 text-purple-400 mt-0.5" />
                 <div className="flex-1">
-                    <h2 className="text-lg font-bold text-white">Ce que tes sociétés ont publié</h2>
+                    <h2 className="text-lg font-bold text-white">What your companies filed</h2>
                     <p className="text-sm text-slate-400">
-                        Les documents officiels d&apos;aujourd&apos;hui et des 5 derniers jours, à la source : SEC pour les actions américaines, AMF pour les françaises.
+                        Official documents from today and the last 5 days, straight from the source: the SEC for US stocks, the AMF for French ones.
                     </p>
                 </div>
             </div>
@@ -128,7 +128,7 @@ export default function WatchlistEvents({ watchlist }: { watchlist: string[] }) 
             {events === null ? (
                 <div className="p-5"><div className="h-20 rounded-xl bg-white/[0.03] animate-pulse" /></div>
             ) : visible.length === 0 ? (
-                <p className="p-5 text-sm text-slate-400">Aucune publication importante depuis 5 jours pour ta watchlist.</p>
+                <p className="p-5 text-sm text-slate-400">No important filing in the last 5 days for your watchlist.</p>
             ) : (
                 <ul className="divide-y divide-white/[0.04]">
                     {visible.slice(0, 25).map(event => {
@@ -140,7 +140,7 @@ export default function WatchlistEvents({ watchlist }: { watchlist: string[] }) 
                                     <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-400">{event.source}</span>
                                     <ToneBadge entry={tone} />
                                     <span className="text-xs text-slate-500">{parisDateTime(event.publishedAt)}</span>
-                                    <a href={event.url} target="_blank" rel="noopener noreferrer" className="ml-auto text-slate-500 hover:text-slate-300" aria-label="Voir le document officiel">
+                                    <a href={event.url} target="_blank" rel="noopener noreferrer" className="ml-auto text-slate-500 hover:text-slate-300" aria-label="Open the official document">
                                         <ExternalLink size={13} />
                                     </a>
                                 </div>
@@ -157,11 +157,11 @@ export default function WatchlistEvents({ watchlist }: { watchlist: string[] }) 
 
             {hiddenCount > 0 && (
                 <button onClick={() => setShowRoutine(!showRoutine)} className="w-full px-5 py-2 text-xs text-slate-500 hover:text-slate-300 border-t border-white/[0.04]">
-                    {showRoutine ? 'Masquer les publications de routine' : `Afficher aussi ${hiddenCount} publication(s) de routine`}
+                    {showRoutine ? 'Hide routine filings' : `Also show ${hiddenCount} routine filing(s)`}
                 </button>
             )}
             <InfoNotice>
-                « Nouvelle positive / neutre / négative » : lecture automatique par l&apos;IA du contenu du document pour l&apos;entreprise, pas une prévision de cours.
+                &quot;Positive / neutral / negative news&quot;: the AI&apos;s automatic reading of what the document means for the company, not a price forecast.
             </InfoNotice>
         </section>
     );

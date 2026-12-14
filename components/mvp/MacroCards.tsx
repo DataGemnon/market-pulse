@@ -25,19 +25,19 @@ export default function MacroCards({ watchlist }: { watchlist: string[] }) {
     }, [watchlist]);
 
     return (
-        <section className={CARD} aria-label="Rendez-vous macro">
+        <section className={CARD} aria-label="Macro calendar">
             <div className="p-5 border-b border-white/[0.06] flex items-start gap-3">
                 <CalendarClock className="w-5 h-5 text-cyan-400 mt-0.5" />
                 <div className="flex-1">
-                    <h2 className="text-lg font-bold text-white">Rendez-vous macro</h2>
-                    <p className="text-sm text-slate-400">Les prochaines annonces qui font bouger les marchés, et comment tes titres ont réagi les fois précédentes.</p>
+                    <h2 className="text-lg font-bold text-white">Macro calendar</h2>
+                    <p className="text-sm text-slate-400">The next announcements that move markets, and how your stocks reacted the previous times.</p>
                 </div>
             </div>
 
             {data === null ? (
                 <div className="p-5"><div className="h-20 rounded-xl bg-white/[0.03] animate-pulse" /></div>
             ) : data.events.length === 0 ? (
-                <p className="p-5 text-sm text-slate-400">Pas de grande annonce prévue dans les 45 prochains jours.</p>
+                <p className="p-5 text-sm text-slate-400">No major announcement scheduled in the next 45 days.</p>
             ) : (
                 <ul className="divide-y divide-white/[0.04]">
                     {data.events.slice(0, 6).map(event => {
@@ -46,9 +46,9 @@ export default function MacroCards({ watchlist }: { watchlist: string[] }) {
                         return (
                             <li key={`${event.type}-${event.at}`} className="p-5">
                                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">{event.type}</span>
-                                    <span className="text-xs text-slate-400">{parisDateTime(event.at)}{!event.confirmed && ' (date à confirmer)'}</span>
-                                    <a href={event.official} target="_blank" rel="noopener noreferrer" className="ml-auto text-slate-500 hover:text-slate-300" aria-label="Calendrier officiel">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">{event.type === 'BCE' ? 'ECB' : event.type}</span>
+                                    <span className="text-xs text-slate-400">{parisDateTime(event.at)}{!event.confirmed && ' (date to be confirmed)'}</span>
+                                    <a href={event.official} target="_blank" rel="noopener noreferrer" className="ml-auto text-slate-500 hover:text-slate-300" aria-label="Official calendar">
                                         <ExternalLink size={13} />
                                     </a>
                                 </div>
@@ -60,7 +60,7 @@ export default function MacroCards({ watchlist }: { watchlist: string[] }) {
                                             <li key={row.symbol} className="text-sm text-slate-400 leading-relaxed">
                                                 {row.reading}
                                                 {row.last && (
-                                                    <span className="text-slate-500"> La dernière fois : <span className={moveColor(row.last.movePct)}>{fmtPct(row.last.movePct)}</span>.</span>
+                                                    <span className="text-slate-500"> Last time: <span className={moveColor(row.last.movePct)}>{fmtPct(row.last.movePct)}</span>.</span>
                                                 )}
                                             </li>
                                         ))}
@@ -71,7 +71,7 @@ export default function MacroCards({ watchlist }: { watchlist: string[] }) {
                     })}
                 </ul>
             )}
-            <InfoNotice>Mouvements passés mesurés en clôture, ils ne prédisent pas la prochaine réaction.</InfoNotice>
+            <InfoNotice>Past moves measured at the close; they do not predict the next reaction.</InfoNotice>
         </section>
     );
 }

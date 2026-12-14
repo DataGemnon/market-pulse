@@ -70,17 +70,17 @@ export default function MarketBrief() {
                     <div className="p-1.5 rounded-lg bg-gradient-to-br from-purple-500 to-cyan-500 text-white">
                         <Sparkles size={14} />
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-widest text-purple-300">Pourquoi les marchés bougent</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-purple-300">Why markets are moving</span>
                     {why?.status === 'ok' && (
                         <span className="text-[10px] text-slate-500">
-                            · mis à jour à {new Date(why.generatedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                            · updated at {new Date(why.generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                         </span>
                     )}
                     {!loading && (
                         <button
                             onClick={() => setTick(t => t + 1)}
                             className="ml-auto p-1 rounded-md text-slate-500 hover:text-purple-300 hover:bg-purple-500/10 transition-colors"
-                            title="Actualiser"
+                            title="Refresh"
                         >
                             <RefreshCw size={12} />
                         </button>
@@ -92,12 +92,12 @@ export default function MarketBrief() {
                         <p className="text-base sm:text-lg font-semibold text-white leading-snug">{why.headline}</p>
                         <p className="text-sm text-slate-300 leading-relaxed">{why.explanation}</p>
                         {why.watch && (
-                            <p className="text-sm text-slate-400 leading-relaxed"><span className="text-slate-300">À suivre : </span>{why.watch}</p>
+                            <p className="text-sm text-slate-400 leading-relaxed"><span className="text-slate-300">What to watch: </span>{why.watch}</p>
                         )}
                     </div>
                 ) : (
                     <p className="text-sm text-slate-500">
-                        {why?.status === 'ai_unavailable' ? 'Explication automatique indisponible pour le moment.' : 'Explication indisponible, réessaie dans un instant.'}
+                        {why?.status === 'ai_unavailable' ? 'Automatic explanation unavailable right now.' : 'Explanation unavailable, try again in a moment.'}
                     </p>
                 )}
 
@@ -105,14 +105,14 @@ export default function MarketBrief() {
                     <div className={`rounded-xl border p-4 ${FOR_YOU_STYLE[forYou.tone]}`}>
                         <div className="flex items-center gap-2 mb-1.5">
                             <UserRound size={13} className="text-slate-400" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ce que ça change pour tes titres</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">What it means for your stocks</span>
                         </div>
                         <p className="text-sm text-slate-200 leading-relaxed">{forYou.text}</p>
                     </div>
                 )}
 
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Explication générée par IA à partir des cours et de l&apos;actualité du jour. Information et pédagogie uniquement, pas un conseil en investissement.
+                    AI-generated explanation based on today&apos;s prices and news. Information and education only, not investment advice.
                 </p>
             </div>
         </div>

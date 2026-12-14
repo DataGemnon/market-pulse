@@ -20,7 +20,7 @@ describe('market brief prompts', () => {
     });
 
     it('describes the watchlist from measured moves only', () => {
-        const why = { status: 'ok' as const, headline: 'Markets are falling', explanation: 'x', watch: '', generatedAt: '' };
+        const why = { status: 'ok' as const, headline: 'Markets are falling', cause: 'Hot inflation print', markets: '', next: '', explanation: 'x', glossary: [], generatedAt: '' };
         const moves = [{ symbol: 'AAPL', name: 'Apple', changePct: -3 }, { symbol: 'MSFT', name: 'Microsoft', changePct: 0.2 }];
         const prompt = buildForYouPrompt({ why, moves, indices: [], noAdviceRule: 'NO ADVICE' });
         expect(prompt.indexOf('Apple')).toBeLessThan(prompt.indexOf('Microsoft'));

@@ -7,17 +7,17 @@ import {
 } from 'lucide-react';
 
 const NAV = [
-    { id: 'dashboard',    label: 'Dashboard',      icon: LayoutDashboard },
-    { id: 'markets',      label: 'Live Markets',    icon: TrendingUp       },
+    { id: 'markets',      label: 'Market Overview', icon: TrendingUp       },
     { id: 'international',label: 'Global Markets',  icon: Globe            },
     { id: 'sectors',      label: 'Sector Heatmap',  icon: BarChart2        },
+    { id: 'dashboard',    label: 'Dashboard',      icon: LayoutDashboard },
     { id: 'analyst',      label: 'Analyst Picks',   icon: Users            },
     { id: 'impact',       label: 'Market Impact',   icon: Zap              },
     { id: 'voices',       label: 'Market Voices',   icon: MessageSquare    },
 ];
 
 export default function Sidebar() {
-    const [activeId, setActiveId] = useState('dashboard');
+    const [activeId, setActiveId] = useState('markets');
 
     useEffect(() => {
         const observer = new IntersectionObserver(

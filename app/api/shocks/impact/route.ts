@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rate-limit';
 import { getDailyCloses, getDayChanges } from '@/lib/prices';
 import { benchmarkFor } from '@/lib/shocks/basket';
-import { computeBeta, readImpact, type ImpactRow } from '@/lib/shocks/impact';
+import { computeBeta, isNotableImpact, readImpact, type ImpactRow } from '@/lib/shocks/impact';
 import { listRecentShocks } from '@/lib/shocks/service';
 
 export const dynamic = 'force-dynamic';
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
             dayChangePct: shockIsToday ? dayChanges.get(symbol) ?? null : null,
             benchmarkDayChangePct: shockIsToday ? dayChanges.get(bench.symbol) ?? null : null,
         };
-        return { ...partial, reading: readImpact(partial) };
+        return { ...partial, reading: readImpact(partial), notable: isNotableImpact(partial) };
     });
 
     return NextResponse.json({ rows });

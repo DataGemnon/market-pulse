@@ -6,10 +6,8 @@ import HeroSection from '@/components/HeroSection';
 import MarketOverview from '@/components/MarketOverview';
 import DashboardManager from '@/components/DashboardManager';
 import MarketImpactFeed from '@/components/MarketImpactFeed';
-import SectorHeatmap from '@/components/SectorHeatmap';
 import MarketCommentaryFeed from '@/components/MarketCommentaryFeed';
 import RatingChanges from '@/components/mvp/RatingChanges';
-import InternationalIndices from '@/components/InternationalIndices';
 import { getMarketIndices } from '@/lib/market-data';
 
 export default async function Home() {
@@ -48,15 +46,6 @@ export default async function Home() {
               <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-600">Market Intelligence</span>
               <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            </div>
-
-            {/* ── Global market data ── */}
-            <div id="international" className="mb-12 scroll-mt-20">
-              <InternationalIndices />
-            </div>
-
-            <div id="sectors" className="mb-16 scroll-mt-20">
-              <SectorHeatmap />
             </div>
 
             <div id="analyst" className="mb-16 scroll-mt-20">

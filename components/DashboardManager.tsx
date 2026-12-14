@@ -7,7 +7,7 @@ import type { User } from '@supabase/supabase-js';
 
 // ── Data types ─────────────────────────────────────────────────────────────
 import { StockQuote, NewsArticle, WatchlistItem, AnalystConsensus, RatingChange, Position, UpcomingEarnings, PriceAlert } from '@/types';
-import type { EarningsPreviewResult, PersonalImpactResult } from '@/types';
+import type { EarningsPreviewResult } from '@/types';
 
 // ── Data actions (server actions — non-AI, proven reliable) ───────────────
 import { getStockQuoteAction, getBatchQuotesAction, getMarketNewsAction } from '@/actions/quotes';
@@ -24,20 +24,18 @@ import {
 
 // ── Components ─────────────────────────────────────────────────────────────
 import StockDiscovery from '@/components/StockDiscovery';
-import MorningBrief from '@/components/MorningBrief';
 import EarningsPreviewPanel from '@/components/EarningsPreviewPanel';
 import NewsFeed from '@/components/NewsFeed';
 import StockSmartFeed from '@/components/StockSmartFeed';
 import Watchlist from '@/components/Watchlist';
 import AnalystFeed from '@/components/AnalystFeed';
-import MarketBriefing from '@/components/MarketBriefing';
 import EarningsCalendar from '@/components/EarningsCalendar';
 import ShockAlerts from '@/components/mvp/ShockAlerts';
 import WatchlistEvents from '@/components/mvp/WatchlistEvents';
 import MacroCards from '@/components/mvp/MacroCards';
 
 // ── Hooks ──────────────────────────────────────────────────────────────────
-import { useMorningBriefPreference } from '@/hooks/useMorningBriefPreference';
+import { publishWatchlist } from '@/hooks/useSharedWatchlist';
 
 // ── AI helpers via API routes (server actions were failing on Vercel) ──────
 async function fetchStockRecaps(quotes: StockQuote[], newsMap: Record<string, string[]>): Promise<Record<string, string>> {
@@ -51,10 +49,6 @@ async function fetchSentimentSummaries(consensus: AnalystConsensus[]): Promise<R
 async function fetchEarningsPreviews(earnings: UpcomingEarnings[]): Promise<EarningsPreviewResult[]> {
     const res = await fetch('/api/earnings-preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ earnings }) });
     return res.ok ? res.json() : [];
-}
-async function fetchPersonalImpact(quotes: StockQuote[]): Promise<PersonalImpactResult | null> {
-    const res = await fetch('/api/personal-impact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quotes }) });
-    return res.ok ? res.json() : null;
 }
 
 function formatCurrency(value: number, currency?: string): string {
@@ -75,8 +69,6 @@ export default function DashboardManager() {
     const [positions, setPositions] = useState<Record<string, Position>>({});
     const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
     const [recentlyTriggered, setRecentlyTriggered] = useState<PriceAlert[]>([]);
-    const [recentNews, setRecentNews] = useState<NewsArticle[]>([]);
-    const [missedNews, setMissedNews] = useState<NewsArticle[]>([]);
     const [quotes, setQuotes] = useState<StockQuote[]>([]);
     const [earnings, setEarnings] = useState<UpcomingEarnings[]>([]);
     const [consensus, setConsensus] = useState<AnalystConsensus[]>([]);
@@ -86,9 +78,6 @@ export default function DashboardManager() {
     const [sentimentSummaries, setSentimentSummaries] = useState<Record<string, string>>({});
     const [earningsPreviews, setEarningsPreviews] = useState<EarningsPreviewResult[]>([]);
     const [earningsPreviewLoading, setEarningsPreviewLoading] = useState(false);
-    const [personalImpact, setPersonalImpact] = useState<PersonalImpactResult | null>(null);
-    const [impactDismissed, setImpactDismissed] = useState(false);
-    const { enabled: briefEnabled } = useMorningBriefPreference();
 
     // Track which alert IDs we've notified to avoid duplicate browser notifications
     const notifiedAlertIds = useRef<Set<string>>(new Set());
@@ -214,6 +203,9 @@ export default function DashboardManager() {
         return () => subscription.unsubscribe();
     }, [readLocalStorage]);
 
+    // The market brief at the top of the page reads the watchlist from here
+    useEffect(() => { publishWatchlist(watchlist); }, [watchlist]);
+
     // ──────────────────────────────────────────────────
     // Fetch market data when watchlist changes
     // ──────────────────────────────────────────────────
@@ -233,20 +225,8 @@ export default function DashboardManager() {
             setEarnings(earningsRes);
 
             const now = new Date();
-            const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-            const twoDaysAgo = new Date(now.getTime() - 48 * 60 * 60 * 1000);
             const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
 
-            const recent: NewsArticle[] = [];
-            const missed: NewsArticle[] = [];
-            newsResults.forEach(article => {
-                const pubDate = new Date(article.publishedDate);
-                if (pubDate >= oneDayAgo) recent.push(article);
-                else if (pubDate >= twoDaysAgo) missed.push(article);
-            });
-
-            setRecentNews(recent);
-            setMissedNews(missed);
             setConsensus(consensusRes);
             setRatingAlerts(ratingChanges);
 
@@ -269,10 +249,6 @@ export default function DashboardManager() {
                     .catch(() => {})
                     .finally(() => setEarningsPreviewLoading(false));
             }
-
-            // ── Non-blocking: personalized market impact ──
-            setImpactDismissed(false);
-            fetchPersonalImpact(batchQuotes).then(setPersonalImpact).catch(() => {});
         };
 
         fetchData();
@@ -605,46 +581,6 @@ export default function DashboardManager() {
                     </div>
                 )}
 
-                {/* Personalized Market Impact */}
-                {personalImpact && !impactDismissed && (
-                    <div
-                        className={`flex items-start gap-3 p-4 rounded-2xl border animate-in fade-in slide-in-from-top-2 ${
-                            personalImpact.severity === 'positive'
-                                ? 'bg-emerald-500/[0.06] border-emerald-500/20'
-                                : personalImpact.severity === 'negative'
-                                ? 'bg-red-500/[0.06] border-red-500/20'
-                                : 'bg-cyan-500/[0.06] border-cyan-500/15'
-                        }`}
-                    >
-                        <div
-                            className={`p-2 rounded-lg flex-shrink-0 ${
-                                personalImpact.severity === 'positive'
-                                    ? 'bg-emerald-500/15 text-emerald-400'
-                                    : personalImpact.severity === 'negative'
-                                    ? 'bg-red-500/15 text-red-400'
-                                    : 'bg-cyan-500/15 text-cyan-400'
-                            }`}
-                        >
-                            <Sparkles size={15} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                                What this means for you
-                            </p>
-                            <p className="text-sm text-slate-200 leading-relaxed">{personalImpact.brief}</p>
-                        </div>
-                        <button
-                            onClick={() => setImpactDismissed(true)}
-                            className="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-600 hover:text-slate-400 transition-colors flex-shrink-0"
-                        >
-                            <X size={13} />
-                        </button>
-                    </div>
-                )}
-
-                {/* Morning Brief */}
-                <MorningBrief watchlist={watchlist} enabled={briefEnabled} />
-
                 {/* Earnings Preview */}
                 <EarningsPreviewPanel
                     previews={earningsPreviews}
@@ -679,7 +615,6 @@ export default function DashboardManager() {
 
                     {/* Sidebar */}
                     <div className="xl:col-span-4 space-y-6">
-                        <MarketBriefing news={recentNews} />
                         <EarningsCalendar earnings={earnings} />
                         <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden transition-all duration-300 hover:border-white/[0.1]">
                             <AnalystFeed consensus={consensus} summaries={sentimentSummaries} />

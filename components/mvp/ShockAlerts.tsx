@@ -40,9 +40,15 @@ function WatchlistImpact({ shockId, watchlist }: { shockId: string; watchlist: s
 
     if (rows === null) return <div className="h-16 rounded-xl bg-white/[0.03] animate-pulse" />;
     if (rows.length === 0) return <p className="text-sm text-slate-500">Ajoute des titres à ta watchlist pour voir l&apos;impact sur eux.</p>;
+    // Stocks that just followed the market as usual are summed up in one line, not listed
+    const notable = rows.filter(row => row.notable);
+    const ordinary = rows.length - notable.length;
+    if (notable.length === 0) {
+        return <p className="text-sm text-slate-400">Rien d&apos;inhabituel dans ta watchlist : aucun de tes {rows.length} titres ne s&apos;écarte de sa réaction habituelle au marché.</p>;
+    }
     return (
         <ul className="space-y-2">
-            {rows.map(row => (
+            {notable.map(row => (
                 <li key={row.symbol} className="rounded-xl bg-white/[0.03] p-3">
                     <div className="flex items-center justify-between gap-3 mb-1">
                         <span className="font-semibold text-white">{row.symbol}</span>
@@ -54,6 +60,11 @@ function WatchlistImpact({ shockId, watchlist }: { shockId: string; watchlist: s
                     <p className="text-sm text-slate-400 leading-relaxed">{row.reading}</p>
                 </li>
             ))}
+            {ordinary > 0 && (
+                <li className="text-xs text-slate-500">
+                    {ordinary} autre{ordinary > 1 ? 's' : ''} titre{ordinary > 1 ? 's' : ''} de ta watchlist sans mouvement inhabituel à signaler.
+                </li>
+            )}
         </ul>
     );
 }

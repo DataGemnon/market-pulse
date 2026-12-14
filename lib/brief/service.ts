@@ -96,23 +96,29 @@ async function generateWhy(): Promise<MarketBriefWhy> {
     });
     const parsed = parseJsonObject<Partial<MarketBriefWhy>>(responseText(response.content));
     // Throwing keeps a failed generation out of the cache
-    if (!parsed?.headline || !parsed.explanation) throw new Error(`unparseable brief (stop_reason=${response.stop_reason})`);
+    if (!parsed?.headline || !parsed.cause) throw new Error(`unparseable brief (stop_reason=${response.stop_reason})`);
+    const glossary = (Array.isArray(parsed.glossary) ? parsed.glossary : [])
+        .filter(g => g && typeof g.term === 'string' && typeof g.meaning === 'string')
+        .slice(0, 3);
     return {
         status: 'ok',
         headline: String(parsed.headline),
-        explanation: String(parsed.explanation),
-        watch: String(parsed.watch ?? ''),
+        cause: String(parsed.cause),
+        markets: String(parsed.markets ?? ''),
+        next: String(parsed.next ?? ''),
+        explanation: String(parsed.explanation ?? ''),
+        glossary,
         generatedAt: new Date().toISOString(),
     };
 }
 
 const emptyWhy = (status: MarketBriefWhy['status']): MarketBriefWhy =>
-    ({ status, headline: '', explanation: '', watch: '', generatedAt: new Date().toISOString() });
+    ({ status, headline: '', cause: '', markets: '', next: '', explanation: '', glossary: [], generatedAt: new Date().toISOString() });
 
 export async function getMarketWhy(): Promise<MarketBriefWhy> {
     if (!isAiEnabled()) return emptyWhy('ai_unavailable');
     try {
-        return await unstable_cache(generateWhy, ['market-brief-why-v2-en', String(currentSlot())], { revalidate: SLOT_SEC })();
+        return await unstable_cache(generateWhy, ['market-brief-why-v3-skim', String(currentSlot())], { revalidate: SLOT_SEC })();
     } catch (error) {
         console.error('market brief (why) failed:', error);
         return emptyWhy(isAccountProblem(error) ? 'ai_unavailable' : 'error');
@@ -126,7 +132,7 @@ async function generateForYou(symbols: string[], why: MarketBriefWhy): Promise<M
     const indices = [...us, ...intl].filter(i => i.symbol.startsWith('^')).map(toMove);
     const response = await getAiClient().messages.create({
         model: AI_MODEL,
-        max_tokens: 1500,
+        max_tokens: 1200,
         output_config: { effort: 'low' },
         messages: [{ role: 'user', content: buildForYouPrompt({ why, moves, indices, noAdviceRule: NO_ADVICE_RULE }) }],
     });
@@ -139,7 +145,7 @@ export async function getMarketForYou(symbols: string[], why: MarketBriefWhy): P
     if (symbols.length === 0 || why.status !== 'ok') return null;
     const key = [...symbols].map(s => s.toUpperCase()).sort().join(',');
     try {
-        return await unstable_cache(() => generateForYou(symbols, why), ['market-brief-for-you-v2-en', String(currentSlot()), key], { revalidate: SLOT_SEC })();
+        return await unstable_cache(() => generateForYou(symbols, why), ['market-brief-for-you-v3b-skim', String(currentSlot()), key], { revalidate: SLOT_SEC })();
     } catch (error) {
         console.error('market brief (for you) failed:', error);
         return null;

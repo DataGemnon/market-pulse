@@ -8,11 +8,17 @@ export type IndexMove = { name: string; changePct: number };
 export type NewsLine = { title: string; source: string; publishedAt: string; text: string };
 export type StockMove = { symbol: string; name: string; changePct: number };
 
+export type GlossaryEntry = { term: string; meaning: string };
+
+/** Built to be skimmed: a headline and three short bullets; the lesson sits behind "Learn more". */
 export type MarketBriefWhy = {
     status: 'ok' | 'ai_unavailable' | 'error';
     headline: string;      // one short line: direction and main cause
-    explanation: string;   // 2 to 3 sentences in plain English
-    watch: string;         // one thing worth following next, never an action to take
+    cause: string;         // bullet, at most ~12 words
+    markets: string;       // bullet: which markets / sectors are hit, at most ~12 words
+    next: string;          // bullet: the next thing to follow, never an action to take
+    explanation: string;   // "Learn more": 2 to 3 sentences in plain English
+    glossary: GlossaryEntry[]; // "Learn more": jargon used above, explained
     generatedAt: string;
 };
 
@@ -71,15 +77,19 @@ ${input.macro.length ? input.macro.join('\n') : 'none'}
 NEWS FROM THE LAST 24 H (to find WHY markets move):
 ${news || 'none'}
 
-Write a JSON object:
-- "headline": one sentence of at most 15 words saying which way markets are going and the main cause.
-- "explanation": 2 to 3 simple sentences: what is pushing the indices up or down today (name the specific event: an inflation print, a central bank decision, a big company's earnings, a political statement...), and why it affects prices, explained to someone who has never invested. If Europe and the US diverge, say so.
-- "watch": one sentence on the next thing to follow (a data release, a decision, an earnings report), without saying what to do.
+Readers skim: most will read only the headline and three bullets. Write a JSON object:
+- "headline": at most 10 words: which way markets are going and the main cause (e.g. "Wall Street dips, no clear trigger").
+- "cause": at most 12 words: the specific event pushing indices today (an inflation print, a central bank decision, a big company's earnings, a political statement...).
+- "markets": at most 12 words: which markets or sectors move most, with a number (e.g. "Tech leads the drop, Nasdaq -1.2%; Europe flat").
+- "next": at most 12 words: the next thing to follow (a data release, a decision, an earnings report), without saying what to do.
+- "explanation": for readers who click "Learn more": 2 to 3 simple sentences on why this event moves prices, for someone who has never invested. If Europe and the US diverge, say so.
+- "glossary": 0 to 3 market terms used above that a beginner may not know, each {"term":"...","meaning":"one short sentence"}.
+Bullets are fragments, not full sentences: no "Today,", no filler.
 Rules:
 - If the news gives no clear cause, say so honestly ("no clear trigger") instead of making one up.
 - No ETF tickers (say "the Nasdaq", "the S&P 500", not QQQ or SPY). No jargon without an explanation.
 - ${input.noAdviceRule}
-Answer only with the JSON object {"headline":"...","explanation":"...","watch":"..."}.`;
+Answer only with the JSON object {"headline":"...","cause":"...","markets":"...","next":"...","explanation":"...","glossary":[{"term":"...","meaning":"..."}]}.`;
 }
 
 export function forYouTone(moves: StockMove[]): MarketBriefForYou['tone'] {
@@ -92,13 +102,11 @@ export function buildForYouPrompt(input: { why: MarketBriefWhy; moves: StockMove
         .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
         .map(m => `${m.name || m.symbol} (${m.symbol}) ${signed(m.changePct)}`)
         .join(', ');
-    return `Today's market context, already explained to the reader: ${input.why.headline} ${input.why.explanation}
+    return `Today's market context, already explained to the reader: ${input.why.headline}. ${input.why.cause}.
 Indices: ${describeIndices(input.indices)}
 Today's moves of the stocks the reader follows: ${moves}
 
-Write 2 sentences in plain English, 45 words at most in total, telling them what today's session means for THEIR stocks:
-1. How their stocks reacted compared with the market (cite the biggest gaps with their numbers).
-2. If a link with today's cause is plausible (sector, country, currency, rates), explain it; otherwise say a company-specific move is possible.
-Describe, do not steer: ${input.noAdviceRule}
-Answer only with the 2 sentences.`;
+Write ONE line of at most 20 words for a reader who skims, about THEIR stocks: name the one or two biggest moves with their numbers, and compare them with their index: "in line" only within 0.5 point of it, otherwise say they held up better or fell more; link to today's cause (sector, country, currency, rates) only if plausible. Example: "NVDA -2.1%, AAPL +0.4%: in line with the tech-led dip."
+Do not start with "Your watchlist". Describe, do not steer: ${input.noAdviceRule}
+Answer only with the line.`;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Sparkles, UserRound, RefreshCw } from 'lucide-react';
+import { Sparkles, UserRound, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
 import type { MarketBriefForYou, MarketBriefWhy } from '@/lib/brief/prompt';
 import { useSharedWatchlist } from '@/hooks/useSharedWatchlist';
 import { useMorningBriefPreference } from '@/hooks/useMorningBriefPreference';
@@ -15,6 +15,43 @@ const FOR_YOU_STYLE: Record<MarketBriefForYou['tone'], string> = {
     negative: 'border-red-500/20 bg-red-500/[0.05]',
     mixed: 'border-cyan-500/15 bg-cyan-500/[0.04]',
 };
+
+const BULLETS: { key: 'cause' | 'markets' | 'next'; label: string }[] = [
+    { key: 'cause', label: 'Cause' },
+    { key: 'markets', label: 'Markets' },
+    { key: 'next', label: 'Next' },
+];
+
+/** The lesson behind the bullets, folded by default so the block reads in seconds. */
+function LearnMore({ why }: { why: MarketBriefWhy }) {
+    const [open, setOpen] = useState(false);
+    if (!why.explanation && why.glossary.length === 0) return null;
+    return (
+        <div>
+            <button
+                onClick={() => setOpen(!open)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-purple-300 hover:text-purple-200 transition-colors"
+            >
+                Why? Learn more {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
+            {open && (
+                <div className="mt-2 space-y-2 rounded-xl bg-white/[0.03] p-3">
+                    {why.explanation && <p className="text-sm text-slate-300 leading-relaxed">{why.explanation}</p>}
+                    {why.glossary.length > 0 && (
+                        <dl className="space-y-1">
+                            {why.glossary.map(entry => (
+                                <div key={entry.term} className="text-xs text-slate-400">
+                                    <dt className="inline font-semibold text-slate-200">{entry.term}: </dt>
+                                    <dd className="inline">{entry.meaning}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
 
 function Skeleton() {
     return (
@@ -88,12 +125,17 @@ export default function MarketBrief() {
                 </div>
 
                 {loading && !why ? <Skeleton /> : why?.status === 'ok' ? (
-                    <div className="space-y-2">
-                        <p className="text-base sm:text-lg font-semibold text-white leading-snug">{why.headline}</p>
-                        <p className="text-sm text-slate-300 leading-relaxed">{why.explanation}</p>
-                        {why.watch && (
-                            <p className="text-sm text-slate-400 leading-relaxed"><span className="text-slate-300">What to watch: </span>{why.watch}</p>
-                        )}
+                    <div className="space-y-3">
+                        <p className="text-base sm:text-lg font-bold text-white leading-snug">{why.headline}</p>
+                        <ul className="space-y-1">
+                            {BULLETS.filter(b => why[b.key]).map(b => (
+                                <li key={b.key} className="flex gap-2 text-sm text-slate-300">
+                                    <span className="w-16 flex-shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-0.5">{b.label}</span>
+                                    <span>{why[b.key]}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <LearnMore why={why} />
                     </div>
                 ) : (
                     <p className="text-sm text-slate-500">
@@ -102,17 +144,16 @@ export default function MarketBrief() {
                 )}
 
                 {forYou && (
-                    <div className={`rounded-xl border p-4 ${FOR_YOU_STYLE[forYou.tone]}`}>
-                        <div className="flex items-center gap-2 mb-1.5">
-                            <UserRound size={13} className="text-slate-400" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">What it means for your stocks</span>
-                        </div>
-                        <p className="text-sm text-slate-200 leading-relaxed">{forYou.text}</p>
+                    <div className={`flex items-start gap-2 rounded-xl border px-4 py-3 ${FOR_YOU_STYLE[forYou.tone]}`}>
+                        <UserRound size={14} className="text-slate-400 mt-0.5 flex-shrink-0" />
+                        <p className="text-sm text-slate-200 leading-relaxed">
+                            <span className="font-semibold text-white">Your stocks: </span>{forYou.text}
+                        </p>
                     </div>
                 )}
 
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                    AI-generated explanation based on today&apos;s prices and news. Information and education only, not investment advice.
+                <p className="text-[10px] text-slate-600 leading-relaxed">
+                    AI-generated from today&apos;s prices and news. Information only, not investment advice.
                 </p>
             </div>
         </div>

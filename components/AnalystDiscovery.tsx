@@ -112,7 +112,7 @@ export default function AnalystDiscovery() {
                                             </div>
                                         </div>
                                         <div className="text-[11px] font-medium text-slate-600 bg-white/[0.03] px-2.5 py-1 rounded-lg flex-shrink-0 ml-3">
-                                            {new Date(c.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                            {new Date(c.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                         </div>
                                     </div>
                                 );

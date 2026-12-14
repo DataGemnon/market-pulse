@@ -55,7 +55,7 @@ export default function AlertModal({ item, alerts, onClose, onAdd, onRemove }: A
     const activeAlerts = symbolAlerts.filter(a => !a.triggered);
     const triggeredAlerts = symbolAlerts.filter(a => a.triggered);
 
-    const formatPrice = (p: number) => `${cs}${p.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const formatPrice = (p: number) => `${cs}${p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     return (
         <div
@@ -145,7 +145,7 @@ export default function AlertModal({ item, alerts, onClose, onAdd, onRemove }: A
                                             <span className="font-bold tabular-nums text-slate-300">{formatPrice(alert.price)}</span>
                                             {alert.triggeredAt && (
                                                 <span className="text-[10px] text-slate-600 ml-2">
-                                                    {new Date(alert.triggeredAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                                    {new Date(alert.triggeredAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                                 </span>
                                             )}
                                         </span>

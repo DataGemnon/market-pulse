@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { guardAiRoute } from '@/lib/rate-limit';
 import { getEODHDNews, isNonUSSymbol } from '@/lib/eodhd';
 import { summarizeStockNews } from '@/lib/claude';
+import { looksFrench } from '@/lib/language';
 import type { NewsArticle } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,8 @@ export async function POST(req: NextRequest) {
     try {
         const nonUS = isNonUSSymbol(symbol);
 
-        const articles: NewsArticle[] = await getEODHDNews(symbol, 20);
+        // English-only app: French-language headlines (common for Paris stocks) are left out
+        const articles: NewsArticle[] = (await getEODHDNews(symbol, 20)).filter(a => !looksFrench(a.title));
 
         if (!articles || articles.length === 0) return NextResponse.json(null);
 

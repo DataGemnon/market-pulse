@@ -69,6 +69,13 @@ const KEYWORD_ACTIONS: [RegExp, RatingAction][] = [
 
 const clean = (value: string | undefined) => (value ? value.replace(/\s+/g, ' ').trim() : null);
 
+// The app is English-only: ratings read from French headlines are shown in English
+const FRENCH_RATINGS: Record<string, string> = {
+    "l'achat": 'Buy', achat: 'Buy', neutre: 'Neutral', conserver: 'Hold',
+    vendre: 'Sell', 'la vente': 'Sell', 'surpondérer': 'Overweight', 'sous-pondérer': 'Underweight',
+};
+const toEnglishRating = (value: string | null) => (value ? FRENCH_RATINGS[value.toLowerCase()] ?? value : null);
+
 /** Pattern extraction; falls back to a keyword-only action without broker. */
 export function extractRating(headline: string): ExtractedRating | null {
     if (!looksLikeRatingNews(headline)) return null;
@@ -79,7 +86,7 @@ export function extractRating(headline: string): ExtractedRating | null {
             broker: clean(m[pattern.broker]),
             action: pattern.action(m),
             fromRating: pattern.from ? clean(m[pattern.from]) : null,
-            toRating: pattern.to ? clean(m[pattern.to]) : null,
+            toRating: pattern.to ? toEnglishRating(clean(m[pattern.to])) : null,
             priceTarget: pattern.target ? clean(m[pattern.target]) : null,
             method: 'pattern',
         };

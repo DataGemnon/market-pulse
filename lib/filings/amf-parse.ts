@@ -1,4 +1,5 @@
 import type { EventKind, WatchlistEvent } from './types';
+import { looksFrench } from '@/lib/language';
 
 /**
  * Pure parsing of the DILA / AMF regulated-information feed
@@ -52,7 +53,8 @@ export function parseAmfRecords(records: AmfRecord[], symbolByIsin: Map<string, 
 
         const category = SUBTYPES.find(s => s.match.test(subtype));
         const kind = category?.kind ?? 'other';
-        // The feed is in French: the English category is the title, the issuer's own title is kept as detail
+        // The feed is in French: the English category is the title; the issuer's own title
+        // is kept as detail only when it is not French (the app is English-only)
         const originalTitle = clean(record.informationdeposee_inf_tit_inf);
         const title = category?.label ?? 'Regulated disclosure';
         events.push({
@@ -62,7 +64,7 @@ export function parseAmfRecords(records: AmfRecord[], symbolByIsin: Map<string, 
             kind,
             important: category?.important ?? false,
             title,
-            detail: originalTitle ? `Document title: "${originalTitle}"` : undefined,
+            detail: originalTitle && !looksFrench(originalTitle) ? `Document title: "${originalTitle}"` : undefined,
             lesson: LESSONS[kind],
             publishedAt: record.uin_dat_amf,
             url,

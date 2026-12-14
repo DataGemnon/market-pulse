@@ -38,7 +38,7 @@ const MarketOverview = ({ indices }: MarketOverviewProps) => {
                                     <h3 className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-4">{index.name}</h3>
                                     <div className="flex items-baseline gap-2 mb-2">
                                         <span className="text-2xl font-bold text-white tabular-nums">
-                                            {index.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            {index.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </span>
                                     </div>
                                     <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${isPositive

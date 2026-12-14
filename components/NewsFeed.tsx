@@ -35,7 +35,7 @@ const NewsFeed = ({ news }: NewsFeedProps) => {
                                     <span className="text-[11px] font-bold text-cyan-400 px-2 py-0.5 bg-cyan-500/10 rounded-md border border-cyan-500/20">{article.symbol}</span>
                                     <span className="text-[11px] text-slate-500 flex items-center gap-1">
                                         <Clock size={11} />
-                                        {new Date(article.publishedDate).toLocaleDateString()}
+                                        {new Date(article.publishedDate).toLocaleDateString('en-US')}
                                     </span>
                                 </div>
                                 <h4 className="font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-2 mb-2 text-sm">

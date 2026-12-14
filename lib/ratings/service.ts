@@ -116,7 +116,7 @@ async function completeWithAi(moves: RatingMove[]): Promise<void> {
             max_tokens: 1500,
             messages: [{
                 role: 'user',
-                content: `For each news headline below, extract the analyst rating change if there is one. Do not make anything up: null if absent from the headline.
+                content: `For each news headline below, extract the analyst rating change if there is one. Do not make anything up: null if absent from the headline. Write ratings in English even if the headline is in another language (e.g. "à l'achat" is "Buy").
 ${list}
 Answer only in JSON: {"items":[{"i":0,"broker":"...|null","action":"upgrade|downgrade|initiation|target_up|target_down|reiteration|unknown","fromRating":"...|null","toRating":"...|null","priceTarget":"...|null"}]}`,
             }],
@@ -175,4 +175,4 @@ async function computeRatingMoves(): Promise<RatingMove[]> {
     return moves.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
-export const getRatingMoves = unstable_cache(computeRatingMoves, ['rating-moves-v1'], { revalidate: 3600 });
+export const getRatingMoves = unstable_cache(computeRatingMoves, ['rating-moves-v2-en'], { revalidate: 3600 });

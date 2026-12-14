@@ -4,8 +4,8 @@ import { unstable_cache } from 'next/cache';
 import { AI_MODEL, NO_ADVICE_RULE, WEB_SEARCH_TOOL, getAiClient, isAccountProblem, isAiEnabled, parseJsonObject, responseText } from '@/lib/ai';
 import { getStore, isStoreConfigured } from '@/lib/store';
 import { SHOCK_BASKET } from './basket';
-import { detectShocks, normalizeSeverity, type Shock } from './detect';
-import { buildShockPrompt, describePattern, fallbackExplanation, normalizeConfidence, sanitizeExplanation, searchResultUrls, type ShockExplanation } from './explain';
+import { detectShocks, meetsShockBar, normalizeSeverity, type Shock } from './detect';
+import { buildShockPrompt, describePattern, englishOnly, fallbackExplanation, normalizeConfidence, sanitizeExplanation, searchResultUrls, type ShockExplanation } from './explain';
 import { fetchLiveTicks, getBasketSeries } from './series';
 
 export type ShockWithExplanation = Shock & { explanation: ShockExplanation };
@@ -68,10 +68,12 @@ const fromRow = (row: ShockRow): ShockWithExplanation => {
         assets: row.assets,
     };
     if (!row.explanation) return { ...shock, explanation: fallbackExplanation(shock, 'ai_unavailable') };
-    // Older rows were written in French: the pattern and labels are recomputed in English
+    // Older rows were written in French: labels and pattern are recomputed in English,
+    // and a French cause or lesson is replaced by the English fallback
+    const explanation = englishOnly(shock, row.explanation);
     return {
         ...shock,
-        explanation: { ...row.explanation, confidence: normalizeConfidence(row.explanation.confidence), pattern: describePattern(shock.assets) },
+        explanation: { ...explanation, confidence: normalizeConfidence(explanation.confidence), pattern: describePattern(shock.assets) },
     };
 };
 
@@ -144,7 +146,7 @@ async function explainCached(shock: Shock): Promise<ShockExplanation> {
                 if (attempt.status !== 'ok') throw new Error(`explanation ${attempt.status}`);
                 return attempt;
             },
-            ['shock-explanation-v1', shock.id],
+            ['shock-explanation-v2-en', shock.id],
             { revalidate: 7 * 24 * 3600 },
         )();
     } catch {
@@ -168,7 +170,8 @@ export async function listRecentShocks(): Promise<ShockWithExplanation[]> {
             .select('id, started_at, ended_at, severity, assets, explanation')
             .gte('started_at', since)
             .order('started_at', { ascending: false });
-        if (!error && data) return (data as ShockRow[]).map(fromRow);
+        // Rows stored under the older, looser thresholds are filtered with today's bar
+        if (!error && data) return (data as ShockRow[]).filter(row => meetsShockBar(row.assets, SHOCK_BASKET)).map(fromRow);
         console.error('market_shocks read failed, using history:', error?.message);
     }
     const shocks = (await detectFromHistory()).sort((a, b) => b.startedAt - a.startedAt);

@@ -1,4 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk';
+import { looksFrench } from '@/lib/language';
 import type { AssetFlag, Shock } from './detect';
 
 /**
@@ -30,6 +31,12 @@ export function normalizeConfidence(value: unknown): ShockExplanation['confidenc
     if (value === 'confirmed' || value === 'confirmée') return 'confirmed';
     if (value === 'probable') return 'probable';
     return 'uncertain';
+}
+
+/** Old French explanations are replaced by the English fallback rather than shown. */
+export function englishOnly(shock: Shock, explanation: ShockExplanation): ShockExplanation {
+    const text = [explanation.cause, explanation.lesson, ...explanation.channels.map(c => `${c.segment} ${c.effect}`)].join(' ');
+    return looksFrench(text) ? fallbackExplanation(shock, explanation.status === 'ok' ? 'error' : explanation.status) : explanation;
 }
 
 function moveOf(assets: AssetFlag[], symbol: string): number | null {

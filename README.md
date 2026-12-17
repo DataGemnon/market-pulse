@@ -41,7 +41,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 |---|---|---|
 | Market shocks (multi-asset basket, cause found by Claude, impact on the watchlist) | `lib/shocks`, `/api/shocks`, `/api/cron/market-scan` | `EODHD_API_KEY`; for minute-by-minute live scan: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` and `supabase/mvp.sql` run once |
 | Official publications of the watchlist (SEC EDGAR, AMF/DILA) | `lib/filings`, `/api/watchlist-events`, `/api/filings/decode` | `SEC_USER_AGENT` (an app name and a contact email, required by the SEC) |
-| Macro dates (Fed, ECB, CPI, NFP) with past watchlist reactions | `lib/macro`, `/api/macro` | calendar to update once a year in `lib/macro/calendar.ts` |
+| Macro dates (Fed, ECB, CPI, NFP) with past watchlist reactions | `lib/macro`, `/api/macro` | calendar to update once a year in `lib/macro/calendar.ts`; optional `FRED_API_KEY` (free) for actual CPI and NFP figures |
 | Rating changes that move large caps (S&P 500, top 120 in Paris) | `lib/ratings`, `/api/rating-changes` | `EODHD_API_KEY` |
 
 AI: `ANTHROPIC_API_KEY` (or `AUGUR_ANTHROPIC_API_KEY`), model `AUGUR_AI_MODEL` (default `claude-haiku-5-5`). `AUGUR_AI_MOCK=1` turns AI off; every feature then falls back to its deterministic part.

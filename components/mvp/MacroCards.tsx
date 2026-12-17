@@ -6,7 +6,7 @@ import InfoNotice from './InfoNotice';
 import { CARD, fmtPct, moveColor, parisDateTime } from './format';
 import { isReleased } from '@/lib/macro/calendar';
 
-type MacroEventView = { type: string; at: string; confirmed: boolean; name: string; official: string; results: string; lesson: string };
+type MacroEventView = { type: string; at: string; confirmed: boolean; name: string; official: string; results: string; lesson: string; actual?: { label: string; period: string } | null };
 type SensitivityRow = { symbol: string; ratio: number | null; last: { date: string; movePct: number } | null; reading: string };
 type MacroResponse = { events: MacroEventView[]; sensitivity: Record<string, SensitivityRow[]> };
 
@@ -67,9 +67,12 @@ export default function MacroCards({ watchlist }: { watchlist: string[] }) {
                                     </a>
                                 </div>
                                 <p className="font-medium text-slate-100">{event.name}</p>
+                                {released && event.actual && (
+                                    <p className="text-sm font-semibold text-emerald-300 mt-1">{event.actual.label} <span className="text-xs font-normal text-slate-500">({event.actual.period}, source: FRED)</span></p>
+                                )}
                                 {released && (
                                     <a href={event.results} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300 mt-1">
-                                        The decision is out: read the official announcement <ExternalLink size={11} />
+                                        {event.actual ? 'Read the official release' : 'It is out: read the official release'} <ExternalLink size={11} />
                                     </a>
                                 )}
                                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">{event.lesson}</p>

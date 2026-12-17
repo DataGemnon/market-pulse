@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rate-limit';
 import { getDailyCloses } from '@/lib/prices';
 import { MACRO_CALENDAR, MACRO_INFO, isReleased, type MacroType } from '@/lib/macro/calendar';
+import { fetchActual } from '@/lib/macro/actuals';
 import { computeSensitivity, marketCloseUtcMinutes, readSensitivity } from '@/lib/macro/reaction';
 
 export const dynamic = 'force-dynamic';
@@ -36,8 +37,10 @@ export async function POST(req: NextRequest) {
         })];
     }));
 
+    const actuals = await Promise.all(upcoming.map(e => (isReleased(e.at, now) ? fetchActual(e) : null)));
+
     return NextResponse.json({
-        events: upcoming.map(e => ({ ...e, ...MACRO_INFO[e.type], released: isReleased(e.at, now) })),
+        events: upcoming.map((e, i) => ({ ...e, ...MACRO_INFO[e.type], released: isReleased(e.at, now), actual: actuals[i] })),
         sensitivity,
     });
 }

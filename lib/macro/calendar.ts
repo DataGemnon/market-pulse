@@ -11,25 +11,34 @@ export type MacroType = 'FOMC' | 'BCE' | 'CPI' | 'NFP';
 
 export type MacroEvent = { type: MacroType; at: string; confirmed: boolean };
 
-export const MACRO_INFO: Record<MacroType, { name: string; official: string; lesson: string }> = {
+/** An event counts as released from its scheduled time: the calendar holds no actual figures. */
+export function isReleased(at: string, now: number = Date.now()): boolean {
+    return Date.parse(at) <= now;
+}
+
+export const MACRO_INFO: Record<MacroType, { name: string; official: string; results: string; lesson: string }> = {
     FOMC: {
         name: 'Fed rate decision',
         official: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
+        results: 'https://www.federalreserve.gov/newsevents/pressreleases.htm',
         lesson: 'The market has already priced in the expected decision: what moves it is a surprise and the tone of the statement and press conference about the next cuts or hikes.',
     },
     BCE: {
         name: 'ECB rate decision',
         official: 'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html',
+        results: 'https://www.ecb.europa.eu/press/pr/html/index.en.html',
         lesson: 'A more hawkish ECB than expected supports the euro and banks but weighs on real estate and growth stocks; the reverse if it surprises on the dovish side.',
     },
     CPI: {
         name: 'US inflation (CPI)',
         official: 'https://www.bls.gov/schedule/news_release/cpi.htm',
+        results: 'https://www.bls.gov/news.release/cpi.nr0.htm',
         lesson: 'Higher-than-expected inflation raises fears of high rates for longer: bonds and growth stocks are the most sensitive.',
     },
     NFP: {
         name: 'US jobs report (NFP)',
         official: 'https://www.bls.gov/schedule/news_release/empSit.htm',
+        results: 'https://www.bls.gov/news.release/empsit.nr0.htm',
         lesson: 'The jobs report shows the health of the US economy. Too strong, it pushes rate cuts further away; too weak, it raises recession fears.',
     },
 };
@@ -53,7 +62,7 @@ export const MACRO_CALENDAR: MacroEvent[] = [
     ecb('2025-01-30', CET), ecb('2025-03-06', CET), ecb('2025-04-17', CEST), ecb('2025-06-05', CEST),
     ecb('2025-07-24', CEST), ecb('2025-09-11', CEST), ecb('2025-10-30', CET), ecb('2025-12-18', CET),
     ecb('2026-02-05', CET), ecb('2026-03-19', CET), ecb('2026-04-30', CEST), ecb('2026-06-11', CEST),
-    ecb('2026-07-23', CEST), ecb('2026-09-10', CEST), ecb('2026-10-29', CET), ecb('2026-12-17', CET, false),
+    ecb('2026-07-23', CEST), ecb('2026-09-10', CEST), ecb('2026-10-29', CET), ecb('2026-12-17', CET),
     // US CPI (8:30 am ET); 2026 May-September releases not listed yet
     bls('CPI', '2025-01-15', EST), bls('CPI', '2025-02-12', EST), bls('CPI', '2025-03-12', EDT), bls('CPI', '2025-04-10', EDT),
     bls('CPI', '2025-05-13', EDT), bls('CPI', '2025-06-11', EDT), bls('CPI', '2025-07-15', EDT), bls('CPI', '2025-08-12', EDT),

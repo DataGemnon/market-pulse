@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MACRO_CALENDAR } from '@/lib/macro/calendar';
+import { MACRO_CALENDAR, isReleased } from '@/lib/macro/calendar';
 import { computeSensitivity, reactionDate } from '@/lib/macro/reaction';
 
 describe('macro reaction day', () => {
@@ -39,5 +39,15 @@ describe('computeSensitivity', () => {
         const keys = MACRO_CALENDAR.map(e => `${e.type}${e.at}`);
         expect(new Set(keys).size).toBe(keys.length);
         expect(MACRO_CALENDAR.every(e => !Number.isNaN(Date.parse(e.at)))).toBe(true);
+    });
+});
+
+describe('macro event status', () => {
+    const ecb = '2026-12-17T14:15:00+01:00'; // 13:15 UTC
+
+    it('is upcoming before the scheduled time and released from it on', () => {
+        expect(isReleased(ecb, Date.parse('2026-12-17T13:14:00Z'))).toBe(false);
+        expect(isReleased(ecb, Date.parse('2026-12-17T13:15:00Z'))).toBe(true);
+        expect(isReleased(ecb, Date.parse('2026-12-17T15:20:00Z'))).toBe(true);
     });
 });

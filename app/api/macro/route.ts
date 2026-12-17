@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rate-limit';
 import { getDailyCloses } from '@/lib/prices';
-import { MACRO_CALENDAR, MACRO_INFO, type MacroType } from '@/lib/macro/calendar';
+import { MACRO_CALENDAR, MACRO_INFO, isReleased, type MacroType } from '@/lib/macro/calendar';
 import { computeSensitivity, marketCloseUtcMinutes, readSensitivity } from '@/lib/macro/reaction';
 
 export const dynamic = 'force-dynamic';
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     }));
 
     return NextResponse.json({
-        events: upcoming.map(e => ({ ...e, ...MACRO_INFO[e.type] })),
+        events: upcoming.map(e => ({ ...e, ...MACRO_INFO[e.type], released: isReleased(e.at, now) })),
         sensitivity,
     });
 }

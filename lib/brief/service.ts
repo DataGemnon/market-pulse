@@ -2,7 +2,7 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { AI_MODEL, NO_ADVICE_RULE, getAiClient, isAccountProblem, isAiEnabled, parseJsonObject, responseText } from '@/lib/ai';
 import { getBatchQuotes, getInternationalIndices, getMarketIndices, getMarketNews, getSectorPerformance } from '@/lib/market-data';
-import { MACRO_CALENDAR, MACRO_INFO } from '@/lib/macro/calendar';
+import { MACRO_CALENDAR, MACRO_INFO, isReleased } from '@/lib/macro/calendar';
 import { listRecentShocks } from '@/lib/shocks/service';
 import {
     buildForYouPrompt, buildWhyPrompt, forYouTone,
@@ -67,7 +67,7 @@ function nearbyMacro(): string[] {
     const now = Date.now();
     return MACRO_CALENDAR
         .filter(e => Math.abs(new Date(e.at).getTime() - now) <= 36 * 3600 * 1000)
-        .map(e => `${MACRO_INFO[e.type].name}: ${new Date(e.at).toLocaleString('en-GB', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' })} (Paris time)`);
+        .map(e => `${MACRO_INFO[e.type].name}: ${new Date(e.at).toLocaleString('en-GB', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' })} (Paris time), ${isReleased(e.at, now) ? 'ALREADY RELEASED: talk about the outcome, never as still expected' : 'not released yet'}`);
 }
 
 async function snapshot() {
